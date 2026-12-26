@@ -1,6 +1,6 @@
 import { JOBS } from './jobs.js';
 import { TICK } from './icon.js';
-// n: cheia numelui, o: felul paginii principale, d: întunecat, culori: fundal, panou, adânc, text, text slab, linie, accent, pe accent, al doilea accent
+// n: name key, o: home page layout, d: dark, colours: background, panel, deep, text, soft text, line, accent, on accent, second accent
 const F = { tech: '"Saira Semi Condensed","Arial Narrow",sans-serif', barlow: 'Barlow,"Segoe UI",sans-serif', round: 'Nunito,"Segoe UI",sans-serif', serif: 'Lora,Georgia,serif', mono: '"IBM Plex Mono",Consolas,monospace', sys: '"Segoe UI",system-ui,sans-serif' };
 const row = (n, o, d, c, h, b, r, x = {}) => ({ n, o, d, c: c.split(' '), h: F[h], b: F[b], r, ...x });
 export const TH = {
@@ -22,7 +22,7 @@ for (const j of JOBS) TH['j_' + j.k] = { n: '', job: j.k, x: j.x, o: j.o, d: lum
 export const LOOKS = Object.keys(TH).filter(k => !k.startsWith('j_'));
 export const glyph = k => TH[k]?.i || TICK;
 const N = ['bg', 'pan', 'sea', 'ink', 'soft', 'line', 'hot', 'on', 'ok'];
-// ---------- personalizare peste un stil: ac culoare, bk fundal, tx textură, ft font
+// ---------- customising a look: ac colour, bk background, tx texture, ft font
 const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => { const x = hx(a), y = hx(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('') }, rat = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05) }, HEX = /^#[0-9a-f]{6}$/i;
 const fit = (c, bgs, dark) => { for (let i = 0; i < 40 && bgs.some(b => rat(c, b) < 4.6); i++) c = mix(c, dark ? '#ffffff' : '#000000', .06); return c };
 export const onCol = c => rat('#ffffff', c) >= 4.5 || rat('#ffffff', c) > rat('#111111', c) ? '#ffffff' : '#111111';

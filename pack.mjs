@@ -1,4 +1,4 @@
-// Linux (.deb, .tar.gz) și Mac (.zip, Apple și Intel)
+// Linux (.deb, .tar.gz) and Mac (.zip, Apple and Intel)
 import fs from 'fs'; import { execFileSync as X } from 'child_process'; import { iconSvg, TICK } from './src/icon.js';
 const pk = JSON.parse(fs.readFileSync('package.json')), v = pk.version, only = process.argv[2]; fs.mkdirSync('out', { recursive: true });
 const keep = new Set(['en-US', 'ro', 'nl', 'fr', 'de', 'es', 'it', 'pt-PT', 'pt-BR', 'en-GB']);

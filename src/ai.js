@@ -28,5 +28,5 @@ export async function ask(prompt, files = [], id) {
 }
 export async function json(prompt, files, id) { const t = await ask(prompt, files, id), a = t.search(/[[{]/), b = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']')); try { return JSON.parse(t.slice(a, b + 1)) } catch { throw new AIError('empty') } }
 
-// vorbire în text: Gemini ascultă fișierul, OpenAI are un drum separat
+// speech to text: Gemini listens to the file, OpenAI has its own endpoint
 export async function hear(u8, code, name) { const p = S.ai.p; if (p === 'gemini') { const r = await ask(`Write down exactly what is said in this recording, in ${name}. Reply with the words only. If nothing is said, reply with a single dash.`, [{ n: 'a.wav', ct: 'audio/wav', u: u8 }]); return r === '-' ? '' : r } return (await call(p, (p === 'groq' ? '' : '/v1') + '/audio/transcriptions', { __wav: b64(u8), model: p === 'groq' ? 'whisper-large-v3-turbo' : 'gpt-4o-mini-transcribe', language: code })).text }

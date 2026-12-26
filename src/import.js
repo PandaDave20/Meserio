@@ -1,4 +1,4 @@
-// Citește exporturi din alte aplicații și le aduce la aceeași formă: [{name, items:[{t,n,s,st,due,star,files}]}]
+// Reads exports from other apps and brings them to one shape: [{name, items:[{t,n,s,st,due,star,files}]}]
 import { t } from './i18n.js';
 const td = new TextDecoder(), base = p => p.split('/').pop(), noext = p => base(p).replace(/\.[^.]+$/, ''), cln = s => String(s ?? '').replace(/\r/g, '').replace(/\u00a0/g, ' ').trim();
 const DONE = /^(done|completed?|closed|resolved|finished|gata|terminate?|finalizat|klaar|afgerond|voltooid|termin[ée]e?s?|fini|fait|fertig|erledigt|hecho|completad[ao]|fatto|completat[ao]|feito|conclu[ií]d[ao]|1|2|true|yes|x)$/i, DOING = /(progress|doing|started|lucru|bezig|en cours|arbeit|en curso|in corso|em curso)/i, WAIT = /(wait|hold|blocked|aștept|astept|wacht|attente|warte|espera|attesa)/i;
@@ -26,7 +26,7 @@ export function table(R, name) {
     let x = g(r, 't'); if (!x) continue; const pn = g(r, 'p').split(',')[0] || name; P.has(pn) || P.set(pn, { name: pn, items: [] }); const rawD = g(r, 'd'), d = date(rawD), hh = g(r, 'h').match(/^(\d{1,2}):(\d\d)/), stv = g(r, 'st'), stH = h[c.st] || ''; let star = false; if (isTd) { star = g(r, 'pr') === '1'; x = x.replace(/^\*\s+/, '') } else star = /^(high|urgent|1|5|mare|hoog|haute|hoch|alta)$/i.test(g(r, 'pr')) && (!tick || g(r, 'pr') === '5');
     const st = /\bat\b|time|date/.test(stH) ? stv ? 'done' : 'todo' : tick ? +stv > 0 ? 'done' : 'todo' : /^0$/.test(stv) ? 'todo' : state(stv); P.get(pn).items.push({ t: x, n: [g(r, 'n'), rawD && !d ? rawD : ''].filter(Boolean).join('\n'), s: isTd ? sec : g(r, 's'), due: d ? d.slice(0, 10) + (hh ? `T${p2(hh[1])}:${hh[2]}` : d.slice(10)) : '', st, star }) }
   return [...P.values()] }
-// ---------- text și Markdown: liste cu căsuțe, liste simple sau o notiță întreagă
+// ---------- text and Markdown: checkbox lists, plain lists or a whole note
 export function text(s, name, paste) {
   s = cln(s); if (!s) return []; const L = s.split('\n'), B = /^(\s*)(?:[-*+•◦‣–]|\d+[.)])\s+(.*)$/, X = /^(\s*)(?:[-*+•]\s*)?(?:\[([ xX✓])\]|([☐☑✅✔□]))\s*(.*)$/, box = L.some(l => X.test(l)), bul = L.filter(l => B.test(l)).length, full = L.filter(l => l.trim()).length, short = L.every(l => l.trim().length < 140), md = s => s.replace(/\*\*([^*]+)\*\*|__([^_]+)__/g, '$1$2').replace(/!?\[([^\]]+)\]\(([^)]+)\)/g, (m, a, u) => /^https?:/.test(u) ? `${a} ${u}` : a).trim();
   let title = name, sec = '', items = [], lines = L; const h1 = L[0].match(/^#\s+(.+)/); if (h1) { title = md(h1[1]); lines = L.slice(1) }
@@ -56,7 +56,7 @@ async function one(name, u, pool, deep = 0) {
   if (/^(docx|xlsx|zip)$/.test(x)) throw Error('zip'); let s = u[0] === 0xff && u[1] === 0xfe ? new TextDecoder('utf-16le').decode(u) : td.decode(u); s = s.replace(/^\ufeff/, ''); if (/\u0000/.test(s.slice(0, 2000))) return [];
   let r; if (x === 'json') r = json(JSON.parse(s), nm); else if (x === 'csv' || x === 'tsv') r = table(csv(s), nm); else if (x === 'enex') r = enex(s); else if (x === 'ics') r = ics(s); else if (x === 'opml') r = [{ name: nm, items: [...dom(s, 'text/xml').querySelectorAll('outline')].map(e => ({ t: cln(e.getAttribute('text')), n: cln(e.getAttribute('_note')), st: e.getAttribute('_complete') === 'true' ? 'done' : 'todo' })).filter(e => e.t) }]; else if (/^html?$/.test(x)) r = text(plain(s), nm); else r = text(s, nm);
   if (Array.isArray(r) && pool) for (const g of r) for (const i of g.at ? [g] : g.items) for (const a of i.at || []) { const f = pool[noext(a.filePath || '')]; if (f && f.size < 3e7) (((i === g ? g.items[0] : i) || {}).files ??= []).push({ name: base(f.name), get: f.get }) } return r }
-// files: File[]; pe: text lipit
+// files: File[]; pe: pasted text
 export async function read(files, paste) {
   const P = new Map(), bad = []; let backup = null; const add = (g, src) => { const name = (g.loose ? g.to || src || t('imp_notes') : g.name || src || t('imp_notes')).slice(0, 80); P.has(name) || P.set(name, { name, desc: g.desc || '', items: [] }); P.get(name).items.push(...g.items) };
   for (const f of files) try { const r = await one(f.name, new Uint8Array(await f.arrayBuffer()), null); if (r?.backup) backup = r.backup; else { const n = r.reduce((a, g) => a + g.items.length, 0); if (!n) bad.push(f.name); for (const g of r) add(g, r.length > 1 ? noext(f.name).slice(0, 60) : t('imp_notes')) } } catch { bad.push(f.name) }

@@ -1,10 +1,10 @@
 package com.davidpomparau.taskboard;
 import android.app.*; import android.content.*; import android.content.pm.ServiceInfo; import android.os.*;
-// Cât omul e în browser la conectare, ține aplicația trează, altfel telefonul o oprește și răspunsul se pierde
+// While the person signs in in the browser, keep the app awake, or the phone stops it and the answer is lost
 public class Keep extends Service {
   static volatile int gen;
   static void on(Context c, String n) { gen++; try { c.startForegroundService(new Intent(c, Keep.class).putExtra("n", n)); } catch (Exception e) {} }
-  // oprit puțin mai târziu: Android închide aplicația dacă serviciul e oprit înainte să apuce să pornească
+  // stopped a little later: Android closes the app if the service is stopped before it had time to start
   static void off(Context c) { int g = gen; new Handler(Looper.getMainLooper()).postDelayed(() -> { if (g == gen) try { c.stopService(new Intent(c, Keep.class)); } catch (Exception e) {} }, 4000); }
   @Override public IBinder onBind(Intent i) { return null; }
   @Override public int onStartCommand(Intent i, int f, int id) { NotificationManager m = getSystemService(NotificationManager.class); m.createNotificationChannel(new NotificationChannel("k", "Login", NotificationManager.IMPORTANCE_LOW));

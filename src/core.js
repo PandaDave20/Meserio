@@ -6,7 +6,7 @@ export const uid = () => Date.now().toString(36) + [...crypto.getRandomValues(ne
 let clock = 0; const tick = () => clock = Math.max(Date.now(), clock + 1);
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// ---------- salvare pe dispozitiv
+// ---------- saving on the device
 let tm, loaded = false; export const dump = () => JSON.stringify({ v: 1, recs: [...R.values()], S });
 export const later = () => { if (!loaded) return; clearTimeout(tm); tm = setTimeout(() => { tm = 0; host.save(dump()).catch(() => emit('saveError')) }, 350) };
 export const flush = () => { if (loaded && tm) { clearTimeout(tm); tm = 0; host.saveSync(dump()) } };
@@ -16,7 +16,7 @@ export async function boot() {
   for (const r of R.values()) if (r.v.del && r.v.del < old || r.k === 'i' && !r.v.gone && R.get(r.v.p)?.v.gone) kill(r.id);
   addEventListener('beforeunload', flush); addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => document.hidden && flush());
 }
-// ---------- înregistrări: fiecare câmp are ora lui, câștigă cel mai nou
+// ---------- records: every field has its own time, the newest wins
 export function merge(a, b) {
   let ch = {}, ahead = false;
   for (const f in b.t) { const x = a.t[f] || 0, y = b.t[f]; if (y > x || y === x && !eq(a.v[f], b.v[f]) && JSON.stringify(b.v[f] ?? null) > JSON.stringify(a.v[f] ?? null)) { if (!eq(a.v[f], b.v[f])) ch[f] = 1; a.v[f] = b.v[f]; a.t[f] = y } else if (x > y || !eq(a.v[f], b.v[f])) ahead = true }
@@ -29,7 +29,7 @@ export const flat = r => r && { ...r.v, id: r.id };
 export const get = id => { const r = R.get(id); return alive(r) ? flat(r) : null };
 export const projects = () => [...R.values()].filter(r => r.k === 'p' && alive(r)).map(flat).sort((a, b) => (a.o || 0) - (b.o || 0));
 export const items = () => [...R.values()].filter(r => r.k === 'i' && alive(r) && alive(R.get(r.v.p))).map(flat);
-// table: fiecare are meseria și aspectul ei. Un proiect împărțit își ține tabla în fișa personală, ca să nu o schimbe celorlalți.
+// boards: each has its own job and look. A shared project keeps its board in the personal record, so it does not change for others.
 export const firstBoard = (th, v = {}) => { if ([...R.values()].some(r => r.k === 'b' && alive(r))) return; const id = R.has('main') ? 'b' + uid() : 'main', f = { name: '', job: '', th, o: 0, ...v }; R.set(id, { id, k: 'b', v: f, t: Object.fromEntries(Object.keys(f).map(x => [x, 1])) }); S.board = id; S.dirty[id] = 'me'; later() };
 export const boards = () => [...R.values()].filter(r => r.k === 'b' && alive(r)).map(flat).sort((a, b) => (a.o || 0) - (b.o || 0) || (a.id < b.id ? -1 : 1));
 export const board = () => { const l = boards(); return l.find(b => b.id === S.board) || l[0] || null };
@@ -44,10 +44,10 @@ function touch(r) { S.dirty[r.id] = spaceOf(r); later(); emit('change'); kick() 
 export function put(k, v, id = uid(), quiet) { const t = tick(), r = { id, k, v: { ...v, d: S.dev }, t: {} }; for (const f in r.v) r.t[f] = t; R.set(id, r); if (!quiet && k !== 's' && k !== 'd') log('add', v.t || v.name, id); touch(r); return id }
 export function patch(id, v, w = 'edit') { const r = R.get(id); if (!r || r.v.gone) return; const t = tick(); let n = 0; for (const f in v) if (!eq(r.v[f], v[f])) { r.v[f] = v[f]; r.t[f] = t; n++ } if (!n) return; r.v.d = S.dev; r.t.d = t; if (w) log(w, r.v.t || r.v.name, id); touch(r) }
 export function kill(id) { const r = R.get(id); if (!r) return; for (const f of r.v.f || []) { host.fileDel(f.id); if (S.code || r.v.sh) for (let n = 0; n * CH < (f.z || 0) && f.z <= FMAX; n++) S.fdel[f.id + '_' + n] = spaceOf(r) } const sh = r.v.sh, t = tick(), k = spaceOf(r); r.v = { gone: 1, ...(sh ? { sh } : {}) }; r.t = { gone: t, ...(sh ? { sh: t } : {}) }; S.dirty[id] = k; later(); emit('change'); kick() }
-// mutare între proiecte; între spații diferite se face o copie, ca membrii vechi să nu mai vadă lucrul
+// moving between projects; between different spaces a copy is made, so former members no longer see the item
 export function move(id, p) { const r = R.get(id); if (!r || r.v.p === p) return id; if (spaceOf(r) === (R.get(p)?.v.sh || 'me')) { patch(id, { p }, null); return id } const v = { ...r.v, p }; const f = r.v.f; r.v.f = []; kill(id); const n = put('i', { ...v, f }, uid(), true); for (const x of f || []) S.fdirty[x.id] = n; kick(); return n }
 
-// ---------- criptare
+// ---------- encryption
 const AL = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', te = new TextEncoder(), td = new TextDecoder();
 export const newCode = () => [...crypto.getRandomValues(new Uint8Array(24))].map(x => AL[x & 31]).join('').replace(/(.{4})(?=.)/g, '$1-');
 export const normCode = s => { const c = String(s || '').toUpperCase().replace(/.*#J=/, '').replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, ''); return c.length === 24 && [...c].every(x => AL.includes(x)) ? c.replace(/(.{4})(?=.)/g, '$1-') : null };
@@ -57,7 +57,7 @@ export async function derive(code) { const k = await crypto.subtle.importKey('ra
 export const seal = async (key, id, u) => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(id) }, key, u)), o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); return o };
 export const unseal = async (key, id, o) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.slice(0, 12), additionalData: te.encode(id) }, key, o.slice(12)));
 
-// ---------- sincronizare
+// ---------- sync
 export const net = { state: 'off', err: '' }; // off | noconfig | connecting | ok | offline | error
 let F = null, db = null, sp = new Map(), pushing = false, kt; const setNet = (s, e = '') => { if (net.state !== s || net.err !== e) { net.state = s; net.err = e; emit('net') } };
 let conf; export async function config() { if (S.fb) return S.fb; if (conf !== undefined) return conf; conf = null;
@@ -77,9 +77,9 @@ export async function connect() {
 }
 function take(k, x, id, b) {
   if (!b || b.id !== id || !['p', 'i', 's', 'd', 'b'].includes(b.k) || !b.v || !b.t) return false;
-  if (k !== 'me' && 'sdb'.includes(b.k)) return false;                       // un membru nu poate trimite coduri
+  if (k !== 'me' && 'sdb'.includes(b.k)) return false;                       // a member cannot send codes
   if (k !== 'me') { if (b.k === 'p') b.v.sh = k; else { const p = R.get(b.v.p); if (!b.v.gone && p && p.v.sh !== k) return false } }
-  for (const f in b.t) if (!(b.t[f] < Date.now() + 864e5)) b.t[f] = Date.now();        // ceas greșit pe alt dispozitiv
+  for (const f in b.t) if (!(b.t[f] < Date.now() + 864e5)) b.t[f] = Date.now();        // wrong clock on another device
   const a = R.get(b.id), own = R.get(k)?.v.pid; if (a && a.k !== b.k) return false;
   if (a && !a.v.gone && spaceOf(a) !== k && !(own && (a.id === own || a.v.p === own)) && !(a.k === 'i' && !R.get(a.v.p))) return false;
   if (!a) { R.set(b.id, b); if (alive(b) && x.ready) note('add', b); if (b.k === 's') setTimeout(connect); return true }

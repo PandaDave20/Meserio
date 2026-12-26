@@ -1,7 +1,7 @@
 {
  "name": "taskboard",
  "productName": "TaskBoard",
- "version": "1.4.0",
+ "version": "1.4.1",
  "description": "Projects, lists and AI help",
  "main": "main.js",
  "private": true,

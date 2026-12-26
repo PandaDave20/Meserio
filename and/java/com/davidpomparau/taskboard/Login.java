@@ -1,6 +1,6 @@
 package com.davidpomparau.taskboard;
 import android.content.*; import android.security.keystore.*; import android.util.Base64; import java.io.*; import java.math.BigInteger; import java.net.*; import java.nio.charset.StandardCharsets; import java.security.*; import java.security.spec.RSAPublicKeySpec; import java.util.*; import javax.crypto.*; import javax.crypto.spec.GCMParameterSpec; import org.json.*;
-// Conectare cu contul prin browserul telefonului. Cheile stau criptate aici, nu în pagină.
+// Sign in with an account through the phone's browser. Tokens stay encrypted here, never in the page.
 class Login {
   static final String AU = "https://auth.openai.com", RES = "https://api.openai.com/v1"; static final int U = Base64.URL_SAFE | Base64.NO_PADDING | Base64.NO_WRAP; static ServerSocket live;
   interface Open { void url(String u); }

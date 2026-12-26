@@ -1,9 +1,8 @@
-import { find, pair, call, page } from './link.js';
-const T = (k, a) => chrome.i18n.getMessage(k, a), $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], m = $('#m'), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-document.documentElement.lang = chrome.i18n.getUILanguage();
+import { find, pair, call, page, T, ready, langNow } from './link.js';
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], m = $('#m'), E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const wait = k => m.innerHTML = `<p>${E(T(k))}</p><div class="w"><i></i></div>`, say = (k, b, f, x = '') => { m.innerHTML = `<p>${E(T(k))}</p>${x ? `<p class="s">${E(x)}</p>` : ''}${b ? `<button class="go">${E(T(b))}</button>` : ''}`; if (b) { $('.go').onclick = f; $('.go').focus() } };
 async function start() {
-  wait('look'); const h = await find(); if (!h) return say('closed', 'again', start); if (!h.paired) return say('pair', 'connect', async () => { wait('allow'); try { await pair() ? start() : say('refused', 'again', start) } catch { say('refused', 'again', start) } });
+  await ready(); wait('look'); const h = await find(); document.documentElement.lang = langNow(); if (!h) return say('closed', 'again', start); if (!h.paired) return say('pair', 'connect', async () => { wait('allow'); try { await pair() ? start() : say('refused', 'again', start) } catch { say('refused', 'again', start) } });
   wait('reading'); const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }), d = await page(tab); let r; try { r = await call('read', d) } catch (e) { return say(e.message === 'setup' ? 'setup' : 'bad', 'again', start) }
   for (const k in r.c) if (/^#[0-9a-f]{6}$/i.test(r.c[k])) document.documentElement.style.setProperty('--' + k, r.c[k]); const one = r.items.length === 1, same = r.items.every(x => x.p === r.items[0].p);
   const sel = (v, k) => r.boards.length ? `<select name="p" aria-label="${E(T('project'))}">${r.boards.map(b => `<optgroup label="${E(b.b)}">${b.l.map(p => `<option value="${E(p.id)}"${p.id === v ? ' selected' : ''}>${E(p.n)}</option>`).join('')}</optgroup>`).join('')}</select>` : '';

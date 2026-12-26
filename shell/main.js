@@ -40,7 +40,7 @@ on('openFile', async (id, name) => { if (!okId(id)) return; const d = path.join(
   const f = path.join(d, id + e); fs.copyFileSync(path.join(FILES, id), f); return (await shell.openPath(f)) === '' });
 on('open', u => { if (/^https?:\/\//i.test(u)) shell.openExternal(u) });
 
-// chei AI: criptate de Windows, nu se întorc niciodată în pagină
+// AI keys: encrypted by the system, never returned to the page
 const secrets = () => readJ(P('secrets.json')) || {};
 on('keySet', (p, k) => { const s = secrets(); if (k) { if (!safeStorage.isEncryptionAvailable()) throw Error('no-encryption'); s[p] = safeStorage.encryptString(k).toString('base64') } else delete s[p]; writeA(P('secrets.json'), JSON.stringify(s)) });
 const secGet = k => { const s = secrets()[k]; if (!s) return null; try { return JSON.parse(safeStorage.decryptString(Buffer.from(s, 'base64'))) } catch { return null } }, secSet = (k, v) => { if (!safeStorage.isEncryptionAvailable()) throw Error('no-encryption'); const s = secrets(); s[k] = safeStorage.encryptString(JSON.stringify(v)).toString('base64'); writeA(P('secrets.json'), JSON.stringify(s)) };
@@ -50,7 +50,7 @@ on('logout', () => auth.out());
 on('keyHas', p => p === 'chatgpt' ? auth.has() : !!secrets()[p]);
 const HOST = { gemini: 'https://generativelanguage.googleapis.com', claude: 'https://api.anthropic.com', openai: 'https://api.openai.com', chatgpt: process.env.TB_CG || 'https://api.openai.com/v1', ollama: 'http://127.0.0.1:11434', ...readJ(path.join(__dirname, 'bases.json')) }, LOCAL = ['ollama', 'lmstudio', 'custom'];
 const okBase = u => { try { const x = new URL(u), h = x.hostname; return !x.username && !x.search && !x.hash && (x.protocol === 'https:' || x.protocol === 'http:' && (/^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(h) || h.endsWith('.local'))) } catch { return false } };
-on('aiBase', u => { if (!okBase(u)) return false; const s = secrets(); if (s._base !== u) delete s.custom; s._base = u; writeA(P('secrets.json'), JSON.stringify(s)); return true }); // cheia veche nu pleacă la o adresă nouă
+on('aiBase', u => { if (!okBase(u)) return false; const s = secrets(); if (s._base !== u) delete s.custom; s._base = u; writeA(P('secrets.json'), JSON.stringify(s)); return true }); // the old key never goes to a new address
 const calls = new Map();
 on('ai', async (p, url, body, id) => {
   const base = p === 'custom' ? secrets()._base : HOST[p]; if (!base || !url.startsWith('/')) throw Error('host');
@@ -71,7 +71,7 @@ on('config', o => { st = { ...st, ...o };
   makeTray(); return ok });
 on('version', () => app.getVersion());
 
-// butonul din browser
+// the browser button
 const XD = P('TaskBoard browser'), XS = path.join(__dirname, 'ext'), ext = require('./ext.js'), waitX = new Map(); let xn = 0, xs = null;
 const rpc = (op, data) => new Promise((y, n) => { if (!win) return n(Error('closed')); const id = ++xn, to = setTimeout(() => { waitX.delete(id); n(Error('timeout')) }, 95000); waitX.set(id, v => { clearTimeout(to); waitX.delete(id); y(v) }); win.webContents.send('ext', { id, op, data }) });
 on('extDone', (id, v) => { waitX.get(id)?.(v || {}) });
@@ -79,7 +79,7 @@ const askX = async () => { show(); const L = st.labels, r = await dialog.showMes
 on('extInfo', () => xs?.count() || 0); on('extOff', () => xs?.clear());
 on('extOpen', () => { ext.unpack(XS, XD); shell.showItemInFolder(XD); return true });
 
-// iconița după meserie: fereastra, bara de activități și scurtăturile
+// the icon follows the job: window, taskbar and shortcuts
 const LNK = () => { const a = app.getPath('appData'), d = [path.join(a, 'Microsoft/Windows/Start Menu/Programs'), app.getPath('desktop')]; try { const t = path.join(a, 'Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar'); if (fs.existsSync(t)) d.push(t) } catch {} return d.flatMap(x => { try { return fs.readdirSync(x).filter(f => /^TaskBoard.*\.lnk$/i.test(f)).map(f => path.join(x, f)) } catch { return [] } }) };
 const ico = l => { const h = Buffer.alloc(6 + 16 * l.length); h.writeUInt16LE(1, 2); h.writeUInt16LE(l.length, 4); let at = h.length; l.forEach(([s, b], i) => { const o = 6 + 16 * i; h[o] = h[o + 1] = s & 255; h.writeUInt16LE(1, o + 4); h.writeUInt16LE(32, o + 6); h.writeUInt32LE(b.length, o + 8); h.writeUInt32LE(at, o + 12); at += b.length }); return Buffer.concat([h, ...l.map(x => x[1])]) };
 let iconNow = null, trayImg = null;
@@ -93,7 +93,7 @@ on('icon', (key, pngs) => { if (!/^\w{1,60}$/.test(key)) return; const D = P('ic
   if (process.platform === 'linux' && app.isPackaged) try { const src = '/usr/share/applications/taskboard.desktop', dst = path.join(app.getPath('home'), '.local/share/applications/taskboard.desktop'); if (fs.existsSync(src)) { if (iconNow) { const s = fs.readFileSync(src, 'utf8').replace(/^Icon=.*$/m, 'Icon=' + iconNow); if (!fs.existsSync(dst) || fs.readFileSync(dst, 'utf8') !== s) { fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.writeFileSync(dst, s) } } else if (fs.existsSync(dst) && fs.readFileSync(dst, 'utf8').includes('taskboard')) fs.unlinkSync(dst) } } catch {}
   return true });
 
-// actualizări din GitHub Releases
+// updates from GitHub Releases
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
 let upd = null;
 on('updCheck', async repo => { if (!/^[\w.-]+\/[\w.-]+$/.test(repo || '')) return null;
@@ -121,7 +121,7 @@ app.on('second-instance', show); app.on('activate', show);
 app.on('before-quit', () => quitting = true);
 app.on('will-quit', () => globalShortcut.unregisterAll());
 app.whenReady().then(() => {
-  if (process.env.TB_DATA && process.platform === 'linux') safeStorage.setUsePlainTextEncryption?.(true); // doar la teste
+  if (process.env.TB_DATA && process.platform === 'linux') safeStorage.setUsePlainTextEncryption?.(true); // tests only
   protocol.handle('tb', r => { const u = new URL(r.url), f = path.normalize(path.join(DIR, decodeURIComponent(u.pathname))); if (u.host !== 'app' || !f.startsWith(DIR + path.sep)) return new Response('', { status: 404 }); return net.fetch(pathToFileURL(f).toString()) });
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null);
   if (process.platform === 'win32' && app.isPackaged) { const l = path.join(app.getPath('appData'), 'Microsoft/Windows/Start Menu/Programs/TaskBoard.lnk'); try { if (fs.existsSync(l)) shell.writeShortcutLink(l, 'update', { target: process.execPath, appUserModelId: 'com.davidpomparau.taskboard' }) } catch {} }
@@ -134,6 +134,6 @@ app.whenReady().then(() => {
   win.on('closed', () => { win = null; app.quit() });
   win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show() });
   powerMonitor.on('lock-screen', () => win?.webContents.send('hidden'));
-  try { if (fs.existsSync(XD)) ext.unpack(XS, XD) } catch {} try { xs = ext({ file: P('browsers.json'), rpc, confirm: process.env.TB_EXT ? async () => true : askX, version: app.getVersion() }) } catch {}
+  try { if (fs.existsSync(XD)) ext.unpack(XS, XD) } catch {} try { xs = ext({ file: P('browsers.json'), rpc, confirm: process.env.TB_EXT ? async () => true : askX, version: app.getVersion(), lang: () => st.lang || '' }) } catch {}
   win.loadURL('tb://app/index.html');
 });

@@ -1,4 +1,4 @@
-// Raportarea problemelor: ține minte ultimele erori pe dispozitiv și pregătește un raport pe care omul îl vede înainte să-l trimită
+// Problem reports: keeps the last errors on the device and prepares a report that the person sees before sending
 import { host } from './host.js';
 import { S } from './core.js';
 import { t } from './i18n.js';

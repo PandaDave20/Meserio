@@ -1,4 +1,4 @@
-// Conectare cu contul, în browserul omului. ChatGPT: registrare la prima conectare, fără secret. OpenRouter: PKCE care dă o cheie.
+// Sign in with an account, in the person's own browser. ChatGPT: registration on first sign-in, no secret. OpenRouter: PKCE that returns a key.
 const http = require('http'), crypto = require('crypto');
 const AU = process.env.TB_AUTH || 'https://auth.openai.com', RES = 'https://api.openai.com/v1', OR = process.env.TB_OR || 'https://openrouter.ai', R = n => crypto.randomBytes(n).toString('base64url');
 const page = ok => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>TaskBoard</title><body style="font:20px system-ui;display:grid;place-content:center;min-height:90vh;text-align:center;background:#15181a;color:#eef0ee"><p style="font-size:64px;margin:0">${ok ? '✓' : '×'}</p><h1>TaskBoard</h1><p>${ok ? 'You can close this page and go back to TaskBoard.' : 'Signing in did not finish. Go back to TaskBoard and try again.'}</p>`;
@@ -8,7 +8,7 @@ function listen(path, host, open) { live?.(); return new Promise((y, n) => { con
 const form = async (u, o) => { const r = await fetch(u, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o) }); return { ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) } };
 let disc; const conf = async () => disc ??= await (await fetch(AU + '/.well-known/openid-configuration')).json();
 async function check(tok, aud, nonce) { const [h, p, s] = tok.split('.'), H = JSON.parse(Buffer.from(h, 'base64url')), c = JSON.parse(Buffer.from(p, 'base64url')), ks = (await (await fetch((await conf()).jwks_uri)).json()).keys, k = ks.find(x => x.kid === H.kid) || ks[0]; if (!/^(RS|ES)256$/.test(H.alg) || !crypto.verify('sha256', Buffer.from(h + '.' + p), { key: crypto.createPublicKey({ key: k, format: 'jwk' }), dsaEncoding: 'ieee-p1363' }, Buffer.from(s, 'base64url'))) throw Error('sig'); if (c.iss !== AU || ![].concat(c.aud).includes(aud) || c.exp * 1000 < Date.now() - 60000 || c.nonce !== nonce) throw Error('claims'); return c }
-// st: {get(), set(v)} păstrează {host, cid, sub, at, rt, idt, exp}
+// st: {get(), set(v)} keeps {host, cid, sub, at, rt, idt, exp}
 module.exports = st => { let busy = null;
   const save = (o, j) => { const n = { ...o, at: j.access_token, rt: j.refresh_token || o.rt, idt: j.id_token || o.idt, exp: Date.now() + (j.expires_in || 3600) * 1000 }; st.set(n); return n };
   return {

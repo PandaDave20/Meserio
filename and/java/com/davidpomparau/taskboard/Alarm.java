@@ -1,6 +1,6 @@
 package com.davidpomparau.taskboard;
 import android.app.*; import android.content.*; import android.os.Build; import org.json.*;
-// Mementourile le ține telefonul: vin și cu aplicația închisă, fără internet
+// The phone keeps the reminders: they arrive with the app closed and without internet
 public class Alarm extends BroadcastReceiver {
   static PendingIntent pi(Context c, int n, JSONObject o) { Intent i = new Intent(c, Alarm.class); if (o != null) i.putExtra("id", o.optString("id")).putExtra("t", o.optString("t")).putExtra("b", o.optString("b")); return PendingIntent.getBroadcast(c, n, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE); }
   static synchronized void set(Context c, String j) {

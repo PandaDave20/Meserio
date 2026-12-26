@@ -1,8 +1,8 @@
-// Pagina principală, desenată ca locul de muncă al meseriei. d: proiecte cu a (gata), b (total), f (0..1)
+// The home page, drawn like the workplace of each job. d: projects with a (done), b (total), f (0..1)
 import { t } from './i18n.js';
 const E = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const btn = (x, cls, inner) => `<button class="${cls}" data-go="${E(x.p.id)}">${inner}</button>`, nm = x => `<b class="nm">${E(x.p.name)}</b>`, ct = x => `<small>${x.a}/${x.b}</small>`;
-const units = (x, n) => { const m = Math.min(x.b, n), k = x.b ? (x.a === x.b ? m : Math.min(m - (m ? 1 : 0), Math.round(x.f * m))) : 0; return [...Array(m)].map((_, i) => i < k) }; // câte unități sunt pline, fără „gata” fals
+const units = (x, n) => { const m = Math.min(x.b, n), k = x.b ? (x.a === x.b ? m : Math.min(m - (m ? 1 : 0), Math.round(x.f * m))) : 0; return [...Array(m)].map((_, i) => i < k) }; // how many units are full, never showing a false "done"
 const cells = (x, n) => units(x, n).map(v => `<i class="${v ? 'on' : ''}"></i>`).join('');
 const pc = x => Math.round(x.f * 100), VES = {
   tooth: 'M30 14C22 5 5 6 5 24c0 14 6 17 8 40 .5 5 7 5 8 0 1.500-10 3-18 9-18s7.500 8 9 18c1 5 7.500 5 8 0 2-23 8-26 8-40C55 6 38 5 30 14z',

@@ -1,5 +1,5 @@
 import BASES from './bases.json';
-// Aceeași interfață pe PC (Electron) și pe telefon (browser)
+// The same interface on the computer (Electron) and on the phone (browser)
 const H = window.tbHost, A = window.TBA;
 const idb = () => new Promise((y, n) => { const r = indexedDB.open('taskboard', 1); r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('files') }; r.onsuccess = () => y(r.result); r.onerror = () => n(r.error) });
 let dbp; const tx = async (s, m, f) => { const d = await (dbp ??= idb()); return new Promise((y, n) => { const t = d.transaction(s, m), q = f(t.objectStore(s)); t.oncomplete = () => y(q?.result); t.onerror = () => n(t.error) }) };
@@ -26,13 +26,13 @@ const web = {
     if (web.http) { const r = await web.http(base + url, body, h); return r }
     if (body?.__wav) delete h['content-type']; const c = new AbortController(); ctl.set(id, c); try { const r = await fetch(base + url, { method: body ? 'POST' : 'GET', headers: h, body: body ? body.__wav ? form(body) : JSON.stringify(body) : undefined, signal: c.signal }); return { status: r.status, text: await r.text() } } catch { return { status: 0, text: '' } } finally { ctl.delete(id) } },
   aiStop: id => ctl.get(id)?.abort(),
-  // pe web: OpenRouter întoarce pagina înapoi cu un cod
+  // on the web: OpenRouter sends the page back with a code
   async login(k) { if (k !== 'openrouter') return { ok: false }; const v = rnd(48), st = rnd(24), c = b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)))); await set('kv', 'or', { v, st, at: Date.now() }); location.href = 'https://openrouter.ai/auth?' + new URLSearchParams({ callback_url: location.origin + location.pathname, code_challenge: c, code_challenge_method: 'S256', key_label: 'TaskBoard', state: st }); return { wait: 1 } },
   async loginBack() { const q = new URLSearchParams(location.search), o = await get('kv', 'or'); if (!q.has('code') || !o) return null; history.replaceState(null, '', location.pathname); await del('kv', 'or'); if (Date.now() - o.at > 6e5 || q.has('state') && q.get('state') !== o.st) return false; try { const j = await (await fetch('https://openrouter.ai/api/v1/auth/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: q.get('code'), code_verifier: o.v, code_challenge_method: 'S256' }) })).json(); if (!j.key) return false; await set('kv', 'key:openrouter', j.key); return true } catch { return false } },
   async notify(t, b) { if (window.Notification?.permission === 'granted') try { const r = await navigator.serviceWorker?.ready; r ? r.showNotification(t, { body: b, icon: 'icon.png' }) : new Notification(t, { body: b }) } catch {} },
   config: async () => true, version: async () => __V__, updCheck: async () => null, updRun: async () => false, on() {}
 };
-// aplicația Android: aceeași pagină, cu ce știe telefonul în plus
+// the Android app: the same page, plus what the phone can do
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
 if (A) { const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s) }; let up = '', hear = null; const cbs = {};
   window.tbSay = (ok, x) => { const h = hear; hear = null; h && (ok ? h[0](x) : h[1]()) }; const wait = new Map(); let hn = 0; window.tbHttp = (n, status, text) => { wait.get(n)?.({ status, text }); wait.delete(n) }; window.tbOpen = id => cbs.openItem?.(id); window.tbShare = x => cbs.quick?.(String(x)); window.tbBack = () => !!cbs.back?.();

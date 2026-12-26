@@ -1,4 +1,4 @@
-// Ce cere extensia din browser: citește pagina cu AI și adaugă pe scurt
+// What the browser extension asks for: read the page with AI and add it in short form
 import { host } from './host.js';
 import * as C from './core.js'; import { S, get, put, uid } from './core.js'; import * as AI from './ai.js'; import { t, lang, langName } from './i18n.js';
 import { $, bName, pal, aiErr, toast, ic } from './ui.js';

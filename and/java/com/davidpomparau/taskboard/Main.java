@@ -23,10 +23,10 @@ public class Main extends Activity {
   void js(String s) { runOnUiThread(() -> w.evaluateJavascript(s, null)); }
   void open() { if (ready && share != null) { js("window.tbShare&&tbShare(" + JSONObject.quote(share) + ")"); share = null; } if (ready && openId != null && !openId.isEmpty()) { js("window.tbOpen&&tbOpen(" + JSONObject.quote(openId) + ")"); openId = null; } }
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); openId = i.getStringExtra("open"); shared(i); open(); }
-  // „Distribuie” din browser sau din altă aplicație
+  // "Share" from the browser or another app
   String share; void shared(Intent i) { if (!Intent.ACTION_SEND.equals(i.getAction()) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return; String a = i.getStringExtra(Intent.EXTRA_SUBJECT), b = i.getStringExtra(Intent.EXTRA_TEXT); if (b == null) return; share = (a == null || b.contains(a) ? "" : a + " ") + b; if (share.length() > 4000) share = share.substring(0, 4000); i.setAction(Intent.ACTION_MAIN); }
   @Override public void onBackPressed() { w.evaluateJavascript("!!(window.tbBack&&tbBack())", r -> { if (!"true".equals(r)) moveTaskToBack(true); }); }
-  // iconița se schimbă când ieși din aplicație, altfel unele telefoane o închid
+  // the icon changes when you leave the app, otherwise some phones close it
   @Override protected void onStop() { super.onStop(); if (wantIcon != null) { swap(this, wantIcon); wantIcon = null; } }
   static void swap(Context x, String k) { PackageManager m = x.getPackageManager(); String[] all = x.getString(R.string.jobs).split(","); if (k.isEmpty() || !Arrays.asList(all).contains(k)) k = "none"; ComponentName on = new ComponentName(x, "com.davidpomparau.taskboard.I_" + k); m.setComponentEnabledSetting(on, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
     for (String a : all) if (!a.equals(k)) { ComponentName n = new ComponentName(x, "com.davidpomparau.taskboard.I_" + a); int s = m.getComponentEnabledSetting(n); if (s == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || s == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && a.equals("none")) m.setComponentEnabledSetting(n, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP); } }
