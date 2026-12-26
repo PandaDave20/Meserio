@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "TaskBoard",
+  "description": "__MSG_desc__",
+  "default_locale": "en",
+  "version": "1.4.0",
+  "minimum_chrome_version": "111",
+  "icons": { "16": "i16.png", "32": "i32.png", "48": "i48.png", "128": "i128.png" },
+  "action": { "default_popup": "pop.html", "default_title": "__MSG_add__", "default_icon": { "16": "i16.png", "32": "i32.png" } },
+  "background": { "service_worker": "bg.js", "type": "module" },
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+T" } } }
+}

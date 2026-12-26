@@ -17,12 +17,14 @@ public class Main extends Activity {
       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) { if (pick != null) pick.onReceiveValue(null); pick = cb; Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true); try { startActivityForResult(i, 1); } catch (Exception e) { pick = null; cb.onReceiveValue(null); return false; } return true; }
     });
     NotificationChannel c = new NotificationChannel("r", "TaskBoard", NotificationManager.IMPORTANCE_HIGH); getSystemService(NotificationManager.class).createNotificationChannel(c);
-    openId = getIntent().getStringExtra("open"); w.loadUrl("https://" + HOST + "/index.html");
+    openId = getIntent().getStringExtra("open"); shared(getIntent()); w.loadUrl("https://" + HOST + "/index.html");
   }
   void web(String u) { if (u.matches("(?i)^https?://.*")) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) {} }
   void js(String s) { runOnUiThread(() -> w.evaluateJavascript(s, null)); }
-  void open() { if (ready && openId != null && !openId.isEmpty()) { js("window.tbOpen&&tbOpen(" + JSONObject.quote(openId) + ")"); openId = null; } }
-  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); openId = i.getStringExtra("open"); open(); }
+  void open() { if (ready && share != null) { js("window.tbShare&&tbShare(" + JSONObject.quote(share) + ")"); share = null; } if (ready && openId != null && !openId.isEmpty()) { js("window.tbOpen&&tbOpen(" + JSONObject.quote(openId) + ")"); openId = null; } }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); openId = i.getStringExtra("open"); shared(i); open(); }
+  // „Distribuie” din browser sau din altă aplicație
+  String share; void shared(Intent i) { if (!Intent.ACTION_SEND.equals(i.getAction()) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return; String a = i.getStringExtra(Intent.EXTRA_SUBJECT), b = i.getStringExtra(Intent.EXTRA_TEXT); if (b == null) return; share = (a == null || b.contains(a) ? "" : a + " ") + b; if (share.length() > 4000) share = share.substring(0, 4000); i.setAction(Intent.ACTION_MAIN); }
   @Override public void onBackPressed() { w.evaluateJavascript("!!(window.tbBack&&tbBack())", r -> { if (!"true".equals(r)) moveTaskToBack(true); }); }
   // iconița se schimbă când ieși din aplicație, altfel unele telefoane o închid
   @Override protected void onStop() { super.onStop(); if (wantIcon != null) { swap(this, wantIcon); wantIcon = null; } }

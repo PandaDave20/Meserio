@@ -71,6 +71,14 @@ on('config', o => { st = { ...st, ...o };
   makeTray(); return ok });
 on('version', () => app.getVersion());
 
+// butonul din browser
+const XD = P('TaskBoard browser'), XS = path.join(__dirname, 'ext'), ext = require('./ext.js'), waitX = new Map(); let xn = 0, xs = null;
+const rpc = (op, data) => new Promise((y, n) => { if (!win) return n(Error('closed')); const id = ++xn, to = setTimeout(() => { waitX.delete(id); n(Error('timeout')) }, 95000); waitX.set(id, v => { clearTimeout(to); waitX.delete(id); y(v) }); win.webContents.send('ext', { id, op, data }) });
+on('extDone', (id, v) => { waitX.get(id)?.(v || {}) });
+const askX = async () => { show(); const L = st.labels, r = await dialog.showMessageBox(win, { type: 'question', title: 'TaskBoard', message: L.xask || 'Connect the browser button?', buttons: [L.xyes || 'Allow', L.xno || 'Cancel'], defaultId: 1, cancelId: 1, noLink: true }); return r.response === 0 };
+on('extInfo', () => xs?.count() || 0); on('extOff', () => xs?.clear());
+on('extOpen', () => { ext.unpack(XS, XD); shell.showItemInFolder(XD); return true });
+
 // iconița după meserie: fereastra, bara de activități și scurtăturile
 const LNK = () => { const a = app.getPath('appData'), d = [path.join(a, 'Microsoft/Windows/Start Menu/Programs'), app.getPath('desktop')]; try { const t = path.join(a, 'Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar'); if (fs.existsSync(t)) d.push(t) } catch {} return d.flatMap(x => { try { return fs.readdirSync(x).filter(f => /^TaskBoard.*\.lnk$/i.test(f)).map(f => path.join(x, f)) } catch { return [] } }) };
 const ico = l => { const h = Buffer.alloc(6 + 16 * l.length); h.writeUInt16LE(1, 2); h.writeUInt16LE(l.length, 4); let at = h.length; l.forEach(([s, b], i) => { const o = 6 + 16 * i; h[o] = h[o + 1] = s & 255; h.writeUInt16LE(1, o + 4); h.writeUInt16LE(32, o + 6); h.writeUInt32LE(b.length, o + 8); h.writeUInt32LE(at, o + 12); at += b.length }); return Buffer.concat([h, ...l.map(x => x[1])]) };
@@ -126,5 +134,6 @@ app.whenReady().then(() => {
   win.on('closed', () => { win = null; app.quit() });
   win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show() });
   powerMonitor.on('lock-screen', () => win?.webContents.send('hidden'));
+  try { if (fs.existsSync(XD)) ext.unpack(XS, XD) } catch {} try { xs = ext({ file: P('browsers.json'), rpc, confirm: process.env.TB_EXT ? async () => true : askX, version: app.getVersion() }) } catch {}
   win.loadURL('tb://app/index.html');
 });

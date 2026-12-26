@@ -10,3 +10,7 @@ fs.writeFileSync(`${O}/index.html`, fs.readFileSync('web/index.html', 'utf8').re
 fs.copyFileSync(emu ? 'config.emu.json' : 'config.json', `${O}/config.json`);
 const l = fs.readdirSync(O).filter(x => x !== 'config.json' && !/^(ic|m)-/.test(x)); fs.writeFileSync(`${O}/sw.js`, fs.readFileSync('web/sw.js', 'utf8').replace('__V__', v).replace('__LIST__', JSON.stringify(l)));
 console.log(l.length, 'fișiere', Math.round(fs.readdirSync(O).reduce((a, x) => a + fs.statSync(path.join(O, x)).size, 0) / 1024), 'KB');
+
+// extensia pentru browser
+{ const X = 'dist/ext', LG = ['en', 'ro', 'nl', 'fr', 'de', 'es', 'it', 'pt_PT', 'pt_BR'], L = fs.readFileSync('ext/lang.txt', 'utf8').trim().split('\n').map(l => l.split('|')); fs.mkdirSync(X, { recursive: true }); for (const n of ['pop.html', 'pop.css', 'pop.js', 'bg.js', 'link.js']) fs.copyFileSync('ext/' + n, `${X}/${n}`); fs.writeFileSync(X + '/manifest.json', fs.readFileSync('ext/manifest.json', 'utf8').replace(/"version": "[^"]*"/, `"version": "${v}"`));
+  LG.forEach((g, k) => { fs.mkdirSync(`${X}/_locales/${g}`, { recursive: true }); fs.writeFileSync(`${X}/_locales/${g}/messages.json`, JSON.stringify(Object.fromEntries(L.map(l => { if (l.length !== 9) throw Error('ext lang ' + l[0]); const s = l[Math.min(k, 7) + 1]; return [l[0], s.includes('$1') ? { message: s.replace('$1', '$P$'), placeholders: { p: { content: '$1' } } } : { message: s }] })))) }); for (const s of [16, 32, 48, 128]) execFileSync('convert', ['web/icon.png', '-resize', `${s}x${s}`, `${X}/i${s}.png`]) }

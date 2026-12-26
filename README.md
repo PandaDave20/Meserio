@@ -25,6 +25,7 @@ Not sure? The [download page](https://pandadave20.github.io/TaskBoard/) recognis
 - List, columns and calendar. On a phone you can swipe between them
 - Import from Google Keep, Google Tasks, Todoist, Trello, Evernote, Notion, TickTick, Asana, Simplenote, Markdown, Word, Excel, calendar files or pasted text
 - AI help: sign in with ChatGPT Plus or Pro, or with OpenRouter, or use a key from Gemini, Claude, OpenAI, Mistral, DeepSeek, Groq, xAI, Together, or any OpenAI-compatible address. Ollama and LM Studio run free on your computer
+- Browser button for Brave, Chrome, Edge, Opera and Vivaldi: the AI shortens what you see and adds it (Settings, **Browser button**). On Android use **Share**, then TaskBoard
 - Speak instead of typing, weekly summary, quick add from any program (Ctrl+Shift+Space)
 - Link your devices with one code. Data is encrypted on the device before it is sent
 - Daily backups, 30-day trash, PIN lock, 8 languages and a short tutorial
