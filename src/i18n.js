@@ -379,6 +379,19 @@ c_hue|Shade|Nuanță|Tint|Teinte|Farbton|Tono|Tinta|Tom
 c_sat|Strength|Intensitate|Sterkte|Intensité|Kraft|Intensidad|Intensità|Intensidade
 c_lig|Lightness|Luminozitate|Helderheid|Luminosité|Helligkeit|Luminosidad|Luminosità|Luminosidade
 ai_use|Use this one|Folosește-l|Deze gebruiken|Utiliser celle-ci|Diese verwenden|Usar esta|Usa questa|Usar esta
+bds|My TaskBoards|TaskBoardurile mele|Mijn TaskBoards|Mes TaskBoards|Meine TaskBoards|Mis TaskBoards|I miei TaskBoard|Os meus TaskBoards
+bds_d|Open, edit or delete one.|Deschide, modifică sau șterge unul.|Open, bewerk of verwijder er een.|Ouvrir, modifier ou supprimer.|Öffnen, bearbeiten oder löschen.|Abre, edita o borra uno.|Apri, modifica o elimina.|Abrir, editar ou eliminar.
+bds_one|This is your only TaskBoard. To delete it, make another one first.|E singurul tău TaskBoard. Ca să-l ștergi, fă întâi altul.|Dit is je enige TaskBoard. Maak eerst een ander om het te verwijderen.|C'est votre seul TaskBoard. Créez-en un autre avant de le supprimer.|Das ist dein einziges TaskBoard. Lege zuerst ein anderes an, um es zu löschen.|Es tu único TaskBoard. Crea otro antes de borrarlo.|È il tuo unico TaskBoard. Creane un altro prima di eliminarlo.|É o seu único TaskBoard. Crie outro antes de o eliminar.
+bds_del|„{b}” was deleted.|„{b}” a fost șters.|„{b}” is verwijderd.|« {b} » a été supprimé.|„{b}“ wurde gelöscht.|«{b}» se ha borrado.|«{b}» è stato eliminato.|«{b}» foi eliminado.
+bds_sh|Shared projects are not deleted. They move to „{b}”.|Proiectele împărțite cu alții nu se șterg. Trec în „{b}”.|Gedeelde projecten worden niet verwijderd. Ze gaan naar „{b}”.|Les projets partagés ne sont pas supprimés. Ils passent dans « {b} ».|Geteilte Projekte werden nicht gelöscht. Sie kommen zu „{b}“.|Los proyectos compartidos no se borran. Pasan a «{b}».|I progetti condivisi non vengono eliminati. Passano a «{b}».|Os projetos partilhados não são eliminados. Passam para «{b}».
+wk_s|Week|Săptămâna|Week|Semaine|Woche|Semana|Settimana|Semana
+sv_s|Solved|Gata|Klaar|Résolus|Erledigt|Hechas|Risolte|Feitas
+st_s|Starred|Important|Belangrijk|Important|Wichtig|Favoritas|Importanti|Destaques
+projs|Projects|Proiecte|Projecten|Projets|Projekte|Proyectos|Progetti|Projetos
+imp_to|Everything goes into the open TaskBoard: „{b}”.|Totul intră în TaskBoardul deschis: „{b}”.|Alles komt in het open TaskBoard: „{b}”.|Tout va dans le TaskBoard ouvert : « {b} ».|Alles kommt in das offene TaskBoard: „{b}“.|Todo va al TaskBoard abierto: «{b}».|Tutto va nel TaskBoard aperto: «{b}».|Tudo vai para o TaskBoard aberto: «{b}».
+imp_many|This file has projects from {n} TaskBoards. Where should they go?|Fișierul are proiecte din {n} TaskBoarduri. Unde le pun?|Dit bestand heeft projecten uit {n} TaskBoards. Waar moeten ze heen?|Ce fichier contient des projets de {n} TaskBoards. Où les mettre ?|Diese Datei hat Projekte aus {n} TaskBoards. Wohin damit?|El archivo tiene proyectos de {n} TaskBoards. ¿Dónde van?|Il file ha progetti da {n} TaskBoard. Dove li metto?|O ficheiro tem projetos de {n} TaskBoards. Para onde vão?
+imp_one|All into „{b}”|Toate în „{b}”|Alles in „{b}”|Tout dans « {b} »|Alle in „{b}“|Todos en «{b}»|Tutti in «{b}»|Todos em «{b}»
+imp_keep|Separate, as in the file|Separat, ca în fișier|Apart, zoals in het bestand|Séparés, comme dans le fichier|Getrennt, wie in der Datei|Separados, como en el archivo|Separati, come nel file|Separados, como no ficheiro
 `;
 export const T = {}; for (const l of X.trim().split('\n')) { const [k, ...v] = l.split('|'); if (v.length !== 8) throw Error('i18n ' + k + ' ' + v.length); T[k] = v }
 let li = 0; export const setLang = l => { li = Math.max(0, LANGS.findIndex(x => x[0] === l)); document.documentElement.lang = LANGS[li][0] };
