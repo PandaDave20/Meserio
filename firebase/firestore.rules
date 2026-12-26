@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Fiecare listă stă la o adresă secretă de 32 de caractere, calculată din cod. Conținutul e criptat.
+    match /spaces/{sid}/{kind}/{id} {
+      function known() { return request.auth != null && sid.size() == 32 && kind in ['docs', 'files']; }
+      function valid() { let d = request.resource.data; return id.size() <= 70 && d.keys().hasOnly(['c', 'u']) && d.c is bytes && d.c.size() <= 800000 && d.u == request.time; }
+      allow get, delete: if known();
+      allow list: if known() && kind == 'docs';
+      allow create, update: if known() && valid();
+    }
+  }
+}

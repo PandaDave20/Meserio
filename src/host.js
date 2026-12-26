@@ -1,0 +1,44 @@
+import BASES from './bases.json';
+// Aceeași interfață pe PC (Electron) și pe telefon (browser)
+const H = window.tbHost, A = window.TBA;
+const idb = () => new Promise((y, n) => { const r = indexedDB.open('taskboard', 1); r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('files') }; r.onsuccess = () => y(r.result); r.onerror = () => n(r.error) });
+let dbp; const tx = async (s, m, f) => { const d = await (dbp ??= idb()); return new Promise((y, n) => { const t = d.transaction(s, m), q = f(t.objectStore(s)); t.oncomplete = () => y(q?.result); t.onerror = () => n(t.error) }) };
+const get = (s, k) => tx(s, 'readonly', o => o.get(k)), set = (s, k, v) => tx(s, 'readwrite', o => o.put(v, k)), del = (s, k) => tx(s, 'readwrite', o => o.delete(k));
+const form = b => { const f = new FormData(); f.append('file', new Blob([Uint8Array.from(atob(b.__wav), c => c.charCodeAt(0))], { type: 'audio/wav' }), 'a.wav'); f.append('model', b.model); f.append('language', b.language); return f };
+export const okBase = u => { try { const x = new URL(u), h = x.hostname; return !x.username && !x.search && !x.hash && (x.protocol === 'https:' || x.protocol === 'http:' && (/^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(h) || h.endsWith('.local'))) } catch { return false } };
+const URLS = { ...BASES, gemini: 'https://generativelanguage.googleapis.com', claude: 'https://api.anthropic.com', openai: 'https://api.openai.com', chatgpt: 'https://api.openai.com/v1' }, ctl = new Map();
+const day = () => new Date().toLocaleDateString('sv');
+const b64u = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), rnd = n => b64u(crypto.getRandomValues(new Uint8Array(n)));
+const web = {
+  web: true,
+  load: () => get('kv', 'data'),
+  async save(s) { const d = JSON.parse(s); await set('kv', 'data', d); const k = 'b:' + day(); if (!await get('kv', k)) { await set('kv', k, d); const all = (await tx('kv', 'readonly', o => o.getAllKeys())).filter(x => String(x).startsWith('b:')).sort().reverse(); for (const x of all.slice(14)) await del('kv', x) } return true },
+  saveSync(s) { web.save(s) },
+  fileGet: id => get('files', id), filePut: (id, u) => set('files', id, u), fileDel: id => del('files', id),
+  backups: async () => (await tx('kv', 'readonly', o => o.getAllKeys())).filter(x => String(x).startsWith('b:')).sort().reverse().map(x => ({ name: x.slice(2) + '.json' })),
+  backupGet: n => get('kv', 'b:' + n.replace('.json', '')),
+  async exportTo(name, s, ct) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], ct ? { type: ct } : undefined)); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true },
+  async openFile(id, name, ct) { const u = await get('files', id); if (!u) return false; window.open(URL.createObjectURL(new Blob([u], { type: ct })), '_blank'); return true },
+  open: u => window.open(u, '_blank', 'noopener'),
+  keySet: (p, k) => k ? set('kv', 'key:' + p, k) : del('kv', 'key:' + p), keyHas: async p => !!await get('kv', 'key:' + p), aiBase: u => okBase(u) ? set('kv', 'base', u) : false,
+  async ai(p, url, body, id) { const k = p === 'chatgpt' ? A && '@chatgpt' : await get('kv', 'key:' + p), base = p === 'custom' ? await get('kv', 'base') : URLS[p]; if (!base) return { status: 0, text: '' }; if (!k && p !== 'custom') return { status: 401, text: '' }; const h = { 'content-type': 'application/json' };
+    if (p === 'gemini') h['x-goog-api-key'] = k; else if (p === 'claude') { h['x-api-key'] = k; h['anthropic-version'] = '2023-06-01'; h['anthropic-dangerous-direct-browser-access'] = 'true' } else if (k) h.authorization = p === 'chatgpt' ? k : 'Bearer ' + k;
+    if (web.http) { const r = await web.http(base + url, body, h); return r }
+    if (body?.__wav) delete h['content-type']; const c = new AbortController(); ctl.set(id, c); try { const r = await fetch(base + url, { method: body ? 'POST' : 'GET', headers: h, body: body ? body.__wav ? form(body) : JSON.stringify(body) : undefined, signal: c.signal }); return { status: r.status, text: await r.text() } } catch { return { status: 0, text: '' } } finally { ctl.delete(id) } },
+  aiStop: id => ctl.get(id)?.abort(),
+  // pe web: OpenRouter întoarce pagina înapoi cu un cod
+  async login(k) { if (k !== 'openrouter') return { ok: false }; const v = rnd(48), st = rnd(24), c = b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)))); await set('kv', 'or', { v, st, at: Date.now() }); location.href = 'https://openrouter.ai/auth?' + new URLSearchParams({ callback_url: location.origin + location.pathname, code_challenge: c, code_challenge_method: 'S256', key_label: 'TaskBoard', state: st }); return { wait: 1 } },
+  async loginBack() { const q = new URLSearchParams(location.search), o = await get('kv', 'or'); if (!q.has('code') || !o) return null; history.replaceState(null, '', location.pathname); await del('kv', 'or'); if (Date.now() - o.at > 6e5 || q.has('state') && q.get('state') !== o.st) return false; try { const j = await (await fetch('https://openrouter.ai/api/v1/auth/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: q.get('code'), code_verifier: o.v, code_challenge_method: 'S256' }) })).json(); if (!j.key) return false; await set('kv', 'key:openrouter', j.key); return true } catch { return false } },
+  async notify(t, b) { if (window.Notification?.permission === 'granted') try { const r = await navigator.serviceWorker?.ready; r ? r.showNotification(t, { body: b, icon: 'icon.png' }) : new Notification(t, { body: b }) } catch {} },
+  config: async () => true, version: async () => __V__, updCheck: async () => null, updRun: async () => false, on() {}
+};
+// aplicația Android: aceeași pagină, cu ce știe telefonul în plus
+const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
+if (A) { const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s) }; let up = '', hear = null; const cbs = {};
+  window.tbSay = (ok, x) => { const h = hear; hear = null; h && (ok ? h[0](x) : h[1]()) }; const wait = new Map(); let hn = 0; window.tbHttp = (n, status, text) => { wait.get(n)?.({ status, text }); wait.delete(n) }; window.tbOpen = id => cbs.openItem?.(id); window.tbBack = () => !!cbs.back?.();
+  const call = k => new Promise(y => { const n = ++hn; wait.set(n, y); A.login(n, k) });
+  Object.assign(web, { android: true, http: (u, body, h) => new Promise(y => { const n = ++hn; wait.set(n, y); if (body?.__wav) { const w = body.__wav, bd = 'tb' + n + 'x9q'; h['content-type'] = 'multipart/form-data; boundary=' + bd; const f = (a, v) => `--${bd}\r\nContent-Disposition: form-data; name="${a}"\r\n\r\n${v}\r\n`; A.http(n, u, JSON.stringify(h), f('model', body.model) + f('language', body.language) + `--${bd}\r\nContent-Disposition: form-data; name="file"; filename="a.wav"\r\nContent-Type: audio/wav\r\n\r\n`, w, `\r\n--${bd}--\r\n`) } else A.http(n, u, JSON.stringify(h), body ? JSON.stringify(body) : '', '', '') }), login: async k => { const r = await call(k); if (r.status !== 200) return { ok: false, e: r.text }; if (k === 'openrouter') await set('kv', 'key:openrouter', r.text); return { ok: true } }, logout: async () => (await call('out')).text === 'ok', keyHas: async p => p === 'chatgpt' ? (await call('has')).text === 'yes' : !!await get('kv', 'key:' + p), open: u => A.open(u), askNotif: () => A.askNotif(), notify: async (t, b, id) => A.notify(t, b, id || ''), alarms: l => A.alarms(JSON.stringify(l)), icon: (key, p, job) => A.icon(job || ''), config: async o => { A.bar(o.sea || o.bg); return true },
+    listen: (l, y, n) => { hear = [y, n]; A.listen(l) }, back: f => cbs.back = f, on: (n, f) => { cbs[n] = f; if (n === 'openItem') setTimeout(() => A.ready(), 1500) },
+    exportTo: async (name, s, ct) => { A.save(name, s, ct || 'application/json'); return false }, openFile: async (id, name, ct) => { const u = await get('files', id); if (!u) return false; A.openFile(b64(new Uint8Array(u)), name, ct); return true },
+    updCheck: async repo => { try { const j = await (await fetch(`https://api.github.com/repos/${repo}/releases/latest`)).json(), v = String(j.tag_name || '').replace(/^v/, ''), a = (j.assets || []).find(x => /\.apk$/i.test(x.name)); if (!/^\d+\.\d+\.\d+$/.test(v) || !a || !newer(v, __V__) || !a.browser_download_url.startsWith('https://github.com/')) return null; up = a.browser_download_url; return { v } } catch { return null } }, updRun: async () => { A.open(up); return true } }) }
+export const host = H || web;
