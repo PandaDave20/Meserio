@@ -332,6 +332,53 @@ gotit|Got it|Am înțeles|Begrepen|Compris|Verstanden|Entendido|Capito|Entendi
 signout|Sign out|Deconectează|Uitloggen|Se déconnecter|Abmelden|Cerrar sesión|Esci|Terminar sessão
 cg_nr|Signed out here. OpenAI did not confirm it, so also disconnect TaskBoard in ChatGPT Settings.|Deconectat aici. OpenAI nu a confirmat, deci deconectează TaskBoard și din setările ChatGPT.|Hier uitgelogd. OpenAI bevestigde het niet, koppel TaskBoard dus ook los in ChatGPT.|Déconnecté ici. OpenAI ne l'a pas confirmé : déconnectez aussi TaskBoard dans ChatGPT.|Hier abgemeldet. OpenAI hat es nicht bestätigt, trenne TaskBoard also auch in ChatGPT.|Sesión cerrada aquí. OpenAI no lo confirmó: desconecta TaskBoard también en ChatGPT.|Disconnesso qui. OpenAI non ha confermato: scollega TaskBoard anche in ChatGPT.|Sessão terminada aqui. A OpenAI não confirmou: desligue o TaskBoard também no ChatGPT.
 e_plan|You reached the ChatGPT limit for apps. See it at chatgpt.com/settings/usage.|Ai atins limita ChatGPT pentru aplicații. O vezi la chatgpt.com/settings/usage.|Je ChatGPT-limiet voor apps is bereikt. Zie chatgpt.com/settings/usage.|Limite ChatGPT pour les applis atteinte. Voir chatgpt.com/settings/usage.|Dein ChatGPT-Limit für Apps ist erreicht. Siehe chatgpt.com/settings/usage.|Alcanzaste el límite de ChatGPT para apps. Míralo en chatgpt.com/settings/usage.|Hai raggiunto il limite ChatGPT per le app. Vedi chatgpt.com/settings/usage.|Atingiu o limite do ChatGPT para apps. Veja em chatgpt.com/settings/usage.
+s_own|Make it yours|Fă-l al tău|Maak het van jou|À votre goût|Mach es zu deinem|Hazlo tuyo|Rendilo tuo|Ao seu gosto
+c_accent|Colour|Culoare|Kleur|Couleur|Farbe|Color|Colore|Cor
+c_bg|Background|Fundal|Achtergrond|Fond|Hintergrund|Fondo|Sfondo|Fundo
+c_tx|Texture|Textură|Textuur|Texture|Struktur|Textura|Trama|Textura
+c_ft|Font|Font|Lettertype|Police|Schrift|Letra|Carattere|Letra
+c_auto|As in the look|Ca în stil|Zoals de stijl|Comme le style|Wie im Stil|Como el estilo|Come lo stile|Como o estilo
+c_own|Your own colour|Culoarea ta|Je eigen kleur|Votre couleur|Eigene Farbe|Tu propio color|Il tuo colore|A sua cor
+c_reset|Back to the original look|Înapoi la stilul original|Terug naar de originele stijl|Revenir au style d'origine|Zurück zum Originalstil|Volver al estilo original|Torna allo stile originale|Voltar ao estilo original
+c_icon|App icon|Iconița aplicației|App-pictogram|Icône de l'appli|App-Symbol|Icono de la app|Icona dell'app|Ícone da app
+c_ipic|Picture|Desen|Afbeelding|Image|Bild|Dibujo|Disegno|Imagem
+c_icol|Icon colour|Culoarea iconiței|Kleur van het pictogram|Couleur de l'icône|Symbolfarbe|Color del icono|Colore dell'icona|Cor do ícone
+c_ish|Icon shape|Forma iconiței|Vorm van het pictogram|Forme de l'icône|Symbolform|Forma del icono|Forma dell'icona|Forma do ícone
+is_soft|Rounded|Rotunjită|Afgerond|Arrondie|Abgerundet|Redondeado|Arrotondata|Arredondado
+is_sq|Square|Pătrată|Vierkant|Carrée|Quadratisch|Cuadrado|Quadrata|Quadrado
+is_ci|Circle|Cerc|Cirkel|Cercle|Kreis|Círculo|Cerchio|Círculo
+ic_droid|The icon on the home screen changes a few seconds after you leave the app. Its shape is chosen by the phone.|Iconița de pe ecranul principal se schimbă la câteva secunde după ce ieși din aplicație. Forma o alege telefonul.|Het pictogram op het startscherm verandert enkele seconden nadat je de app verlaat. De telefoon kiest de vorm.|L'icône de l'écran d'accueil change quelques secondes après avoir quitté l'appli. Le téléphone choisit la forme.|Das Symbol ändert sich ein paar Sekunden, nachdem du die App verlässt. Die Form bestimmt das Handy.|El icono cambia unos segundos después de salir de la app. La forma la elige el teléfono.|L'icona cambia qualche secondo dopo l'uscita dall'app. La forma la sceglie il telefono.|O ícone muda alguns segundos depois de sair da app. A forma é escolhida pelo telemóvel.
+ic_web|On iPhone, choose the picture first and then add TaskBoard to the Home Screen.|Pe iPhone, alege întâi desenul și apoi adaugă TaskBoard pe ecranul principal.|Kies op de iPhone eerst de afbeelding en zet TaskBoard daarna op het beginscherm.|Sur iPhone, choisissez d'abord l'image, puis ajoutez TaskBoard à l'écran d'accueil.|Wähle auf dem iPhone zuerst das Bild und füge TaskBoard dann zum Home-Bildschirm hinzu.|En iPhone, elige primero el dibujo y luego añade TaskBoard a la pantalla de inicio.|Su iPhone scegli prima il disegno, poi aggiungi TaskBoard alla schermata Home.|No iPhone, escolha primeiro a imagem e depois adicione o TaskBoard ao ecrã principal.
+tx_no|None|Fără|Geen|Aucune|Keine|Ninguna|Nessuna|Nenhuma
+tx_dots|Dots|Puncte|Stippen|Points|Punkte|Puntos|Punti|Pontos
+tx_grid|Grid|Pătrățele|Ruitjes|Grille|Karo|Cuadrícula|Quadretti|Quadrícula
+tx_lines|Lines|Linii|Lijnen|Lignes|Linien|Líneas|Righe|Linhas
+tx_diag|Diagonal|Oblic|Schuin|Diagonale|Diagonal|Diagonal|Diagonale|Diagonal
+tx_carbon|Carbon|Carbon|Carbon|Carbone|Carbon|Carbono|Carbonio|Carbono
+tx_linen|Fabric|Pânză|Stof|Tissu|Stoff|Tela|Tessuto|Tecido
+tx_paper|Paper|Hârtie|Papier|Papier|Papier|Papel|Carta|Papel
+tx_wood|Wood|Lemn|Hout|Bois|Holz|Madera|Legno|Madeira
+tx_stone|Stone|Piatră|Steen|Pierre|Stein|Piedra|Pietra|Pedra
+tx_metal|Metal|Metal|Metaal|Métal|Metall|Metal|Metallo|Metal
+bug|Report a problem|Raportează o problemă|Probleem melden|Signaler un problème|Problem melden|Informar de un problema|Segnala un problema|Comunicar um problema
+bug_d|Tells the author what went wrong.|Îi spune autorului ce nu a mers.|Vertelt de maker wat er misging.|Dit à l'auteur ce qui n'a pas marché.|Sagt dem Entwickler, was nicht ging.|Le dice al autor qué falló.|Dice all'autore cosa non ha funzionato.|Diz ao autor o que falhou.
+bug_what|What went wrong? What did you press before it?|Ce nu a mers? Ce ai apăsat înainte?|Wat ging er mis? Waar drukte je op?|Que s'est-il passé ? Qu'aviez-vous pressé ?|Was ging schief? Was hast du vorher gedrückt?|¿Qué falló? ¿Qué pulsaste antes?|Cosa è andato storto? Cosa hai premuto prima?|O que correu mal? O que premiu antes?
+bug_info|This is added automatically. Your lists are not included.|Se adaugă automat. Listele tale nu sunt incluse.|Dit wordt automatisch toegevoegd. Je lijsten zitten er niet bij.|Ajouté automatiquement. Vos listes ne sont pas incluses.|Wird automatisch hinzugefügt. Deine Listen sind nicht dabei.|Se añade automáticamente. Tus listas no se incluyen.|Aggiunto automaticamente. I tuoi elenchi non sono inclusi.|É adicionado automaticamente. As suas listas não são incluídas.
+bug_gh|Send on GitHub|Trimite pe GitHub|Versturen via GitHub|Envoyer sur GitHub|Über GitHub senden|Enviar por GitHub|Invia su GitHub|Enviar pelo GitHub
+bug_ghd|GitHub opens with the report already written. It needs a free account, and the report is public.|Se deschide GitHub cu raportul deja scris. Cere un cont gratuit, iar raportul e public.|GitHub opent met de melding al ingevuld. Je hebt een gratis account nodig en de melding is openbaar.|GitHub s'ouvre avec le rapport déjà écrit. Il faut un compte gratuit et le rapport est public.|GitHub öffnet sich mit fertigem Bericht. Nötig ist ein kostenloses Konto, und der Bericht ist öffentlich.|GitHub se abre con el informe ya escrito. Hace falta una cuenta gratis y el informe es público.|GitHub si apre con la segnalazione già scritta. Serve un account gratuito e la segnalazione è pubblica.|O GitHub abre com o relatório já escrito. É preciso uma conta gratuita e o relatório é público.
+bug_share|Send another way|Trimite altfel|Anders versturen|Envoyer autrement|Anders senden|Enviar de otra forma|Invia in altro modo|Enviar de outra forma
+bug_oops|Something went wrong in the app.|Ceva nu a mers în aplicație.|Er ging iets mis in de app.|Un problème est survenu dans l'appli.|In der App ist etwas schiefgegangen.|Algo falló en la app.|Qualcosa è andato storto nell'app.|Algo correu mal na app.
+ai_on|Connected|Conectat|Verbonden|Connecté|Verbunden|Conectado|Collegato|Ligado
+ai_off|No AI connected yet|Niciun AI conectat încă|Nog geen AI verbonden|Aucune IA connectée|Noch keine KI verbunden|Aún no hay IA conectada|Nessuna IA collegata|Ainda sem IA ligada
+ai_part|Signed in, but the list of models did not arrive.|Ești conectat, dar lista de modele nu a venit.|Ingelogd, maar de lijst met modellen kwam niet binnen.|Connecté, mais la liste des modèles n'est pas arrivée.|Angemeldet, aber die Modellliste kam nicht an.|Has entrado, pero no llegó la lista de modelos.|Accesso fatto, ma l'elenco dei modelli non è arrivato.|Sessão iniciada, mas a lista de modelos não chegou.
+again|Try again|Încearcă din nou|Opnieuw proberen|Réessayer|Erneut versuchen|Intentar de nuevo|Riprova|Tentar de novo
+imp_first|Choose a file first, or paste your list above.|Alege întâi un fișier sau lipește lista mai sus.|Kies eerst een bestand of plak je lijst hierboven.|Choisissez d'abord un fichier ou collez votre liste.|Wähle zuerst eine Datei oder füge die Liste oben ein.|Elige primero un archivo o pega tu lista arriba.|Scegli prima un file o incolla l'elenco sopra.|Escolha primeiro um ficheiro ou cole a lista acima.
+imp_old|Everything from this file was already here.|Tot ce e în fișier era deja aici.|Alles uit dit bestand stond hier al.|Tout le contenu du fichier était déjà ici.|Alles aus dieser Datei war schon hier.|Todo lo del archivo ya estaba aquí.|Tutto il contenuto del file era già qui.|Tudo o que está no ficheiro já estava aqui.
+imp_in|{n} added to „{b}”|{n} adăugate în „{b}”|{n} toegevoegd aan „{b}”|{n} ajoutés dans « {b} »|{n} hinzugefügt in „{b}“|{n} añadidas en «{b}»|{n} aggiunti in «{b}»|{n} adicionados em «{b}»
+c_hue|Shade|Nuanță|Tint|Teinte|Farbton|Tono|Tinta|Tom
+c_sat|Strength|Intensitate|Sterkte|Intensité|Kraft|Intensidad|Intensità|Intensidade
+c_lig|Lightness|Luminozitate|Helderheid|Luminosité|Helligkeit|Luminosidad|Luminosità|Luminosidade
+ai_use|Use this one|Folosește-l|Deze gebruiken|Utiliser celle-ci|Diese verwenden|Usar esta|Usa questa|Usar esta
 `;
 export const T = {}; for (const l of X.trim().split('\n')) { const [k, ...v] = l.split('|'); if (v.length !== 8) throw Error('i18n ' + k + ' ' + v.length); T[k] = v }
 let li = 0; export const setLang = l => { li = Math.max(0, LANGS.findIndex(x => x[0] === l)); document.documentElement.lang = LANGS[li][0] };
