@@ -11,7 +11,7 @@ module.exports = ({ file, rpc, confirm, version, lang }) => {
     const b = []; let n = 0; q.on('data', c => { n += c.length; if (n > MAX) { out(413, {}); q.destroy() } else b.push(c) }); q.on('error', () => {});
     q.on('end', async () => { try {
       const j = JSON.parse(Buffer.concat(b).toString() || '{}'), me = l.find(x => x.h === h(String(j.token || '')) && x.o === q.headers.origin);
-      if (q.url === '/hi') return out(200, { app: 'TaskBoard', v: version, lang: lang(), paired: !!me });
+      if (q.url === '/hi') return out(200, { app: 'Meserio', v: version, lang: lang(), paired: !!me });
       if (q.url === '/pair') { if (asking || Date.now() - last < 1500) return out(429, {}); asking = true; try { if (!await confirm()) return out(200, { ok: false }) } finally { asking = false; last = Date.now() } const token = crypto.randomBytes(32).toString('base64url'); l = [...l.filter(x => x.o !== q.headers.origin), { h: h(token), o: q.headers.origin, at: Date.now() }].slice(-10); keep(); return out(200, { ok: true, token }) }
       if (!me) return out(401, {}); if (q.url !== '/read' && q.url !== '/add') return out(404, {});
       out(200, await rpc(q.url.slice(1), j.data || {})) } catch (e) { try { out(500, { error: String(e?.message || e).slice(0, 200) }) } catch {} } }) });

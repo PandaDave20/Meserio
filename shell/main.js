@@ -1,10 +1,11 @@
 const { app, BrowserWindow, ipcMain, protocol, net, Notification, Tray, Menu, globalShortcut, safeStorage, dialog, shell, nativeImage, powerMonitor } = require('electron');
 const path = require('path'), fs = require('fs'), crypto = require('crypto'), { spawn } = require('child_process'), { pathToFileURL } = require('url');
-const DIR = path.join(__dirname, 'app'), UD = process.env.TB_DATA || app.getPath('userData');
-if (process.env.TB_DATA) app.setPath('userData', UD);
+// the app was called TaskBoard before 1.5: its data folder is kept, so lists, keys and links stay
+const DIR = path.join(__dirname, 'app'), OLD = path.join(process.env.TB_HOME || app.getPath('appData'), 'TaskBoard'), NEW = process.env.TB_HOME ? path.join(process.env.TB_HOME, 'Meserio') : app.getPath('userData'), UD = process.env.TB_DATA || (fs.existsSync(path.join(OLD, 'data.json')) && !fs.existsSync(path.join(NEW, 'data.json')) ? OLD : NEW);
+app.setPath('userData', UD);
 const P = n => path.join(UD, n), FILES = P('files'), BACK = P('backups');
 for (const d of [UD, FILES, BACK]) fs.mkdirSync(d, { recursive: true });
-const AUMID = 'com.davidpomparau.taskboard'; app.setAppUserModelId(AUMID);
+const AUMID = 'com.davidpomparau.meserio'; app.setAppUserModelId(AUMID);
 if (!app.requestSingleInstanceLock()) app.quit();
 protocol.registerSchemesAsPrivileged([{ scheme: 'tb', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 
@@ -35,7 +36,7 @@ on('fileDel', id => { if (okId(id)) fs.rmSync(path.join(FILES, id), { force: tru
 on('backups', backups);
 on('backupGet', n => /^\d{4}-\d\d-\d\d\.json$/.test(n) ? readJ(path.join(BACK, n)) : null);
 on('exportTo', async (name, s) => { const r = await dialog.showSaveDialog(win, { defaultPath: name }); if (r.canceled) return false; fs.writeFileSync(r.filePath, s); return true });
-on('openFile', async (id, name) => { if (!okId(id)) return; const d = path.join(app.getPath('temp'), 'TaskBoard'); fs.mkdirSync(d, { recursive: true });
+on('openFile', async (id, name) => { if (!okId(id)) return; const d = path.join(app.getPath('temp'), 'Meserio'); fs.mkdirSync(d, { recursive: true });
   const e = path.extname(name).toLowerCase(); if (!['.pdf', '.txt', '.csv', '.md', '.json', '.jpg', '.jpeg', '.png', '.gif', '.webp'].includes(e)) return false;
   const f = path.join(d, id + e); fs.copyFileSync(path.join(FILES, id), f); return (await shell.openPath(f)) === '' });
 on('open', u => { if (/^https?:\/\//i.test(u)) shell.openExternal(u) });
@@ -55,7 +56,7 @@ const calls = new Map();
 on('ai', async (p, url, body, id) => {
   const base = p === 'custom' ? secrets()._base : HOST[p]; if (!base || !url.startsWith('/')) throw Error('host');
   const h = { 'content-type': 'application/json' }, s = p.startsWith('_') ? '' : secrets()[p];
-  if (p === 'chatgpt') { let k; try { k = await auth.token() } catch { return { status: 0, text: '' } } if (!k) return { status: 401, text: '' }; h.authorization = 'Bearer ' + k } else if (s || !LOCAL.includes(p)) { if (!s) return { status: 401, text: '' }; const k = safeStorage.decryptString(Buffer.from(s, 'base64')); if (p === 'gemini') h['x-goog-api-key'] = k; else if (p === 'claude') { h['x-api-key'] = k; h['anthropic-version'] = '2023-06-01' } else h.authorization = 'Bearer ' + k }
+  if (p === 'chatgpt') { let k; try { k = await auth.token() } catch { return { status: 0, text: '' } } if (!k) return { status: 401, text: '' }; h.authorization = 'Bearer ' + k } else if (s || !LOCAL.includes(p)) { if (!s) return { status: 401, text: '' }; let k; try { k = safeStorage.decryptString(Buffer.from(s, 'base64')) } catch { return { status: 401, text: '' } } if (p === 'gemini') h['x-goog-api-key'] = k; else if (p === 'claude') { h['x-api-key'] = k; h['anthropic-version'] = '2023-06-01' } else h.authorization = 'Bearer ' + k }
   let pay = body ? JSON.stringify(body) : undefined; if (body?.__wav) { if (p !== 'openai' && p !== 'groq') throw Error('host'); delete h['content-type']; pay = new FormData(); pay.append('file', new Blob([Buffer.from(body.__wav, 'base64')], { type: 'audio/wav' }), 'a.wav'); pay.append('model', String(body.model)); pay.append('language', String(body.language)) }
   const c = new AbortController(); calls.set(id, c); const to = setTimeout(() => c.abort(), 180000);
   try { const r = await fetch(base + url, { method: body ? 'POST' : 'GET', headers: h, body: pay, signal: c.signal }); return { status: r.status, text: await r.text() } }
@@ -65,22 +66,22 @@ on('aiStop', id => calls.get(id)?.abort());
 
 on('notify', (title, body, id) => { const n = new Notification({ title, body, icon: path.join(DIR, 'icon.png') }); n.on('click', () => { show(); win.webContents.send('openItem', id) }); n.show() });
 on('config', o => { st = { ...st, ...o };
-  if (app.isPackaged && process.platform === 'linux') try { const f = path.join(app.getPath('home'), '.config/autostart/taskboard.desktop'); if (o.autostart) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, `[Desktop Entry]\nType=Application\nName=TaskBoard\nExec="${process.execPath}" --hidden\n`) } else fs.rmSync(f, { force: true }) } catch {}
+  if (app.isPackaged && process.platform === 'linux') try { const f = path.join(app.getPath('home'), '.config/autostart/meserio.desktop'); if (o.autostart) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, `[Desktop Entry]\nType=Application\nName=Meserio\nExec="${process.execPath}" --hidden\n`) } else fs.rmSync(f, { force: true }) } catch {}
   if (app.isPackaged && process.platform !== 'linux') app.setLoginItemSettings({ openAtLogin: !!o.autostart, args: ['--hidden'] });
   globalShortcut.unregisterAll(); let ok = true; if (o.accel) { try { ok = globalShortcut.register(o.accel, openQuick) } catch { ok = false } }
   makeTray(); return ok });
 on('version', () => app.getVersion());
 
 // the browser button
-const XD = P('TaskBoard browser'), XS = path.join(__dirname, 'ext'), ext = require('./ext.js'), waitX = new Map(); let xn = 0, xs = null;
+const XD = P('Meserio browser'), XO = P('TaskBoard browser'), XS = path.join(__dirname, 'ext'), ext = require('./ext.js'), waitX = new Map(); let xn = 0, xs = null;
 const rpc = (op, data) => new Promise((y, n) => { if (!win) return n(Error('closed')); const id = ++xn, to = setTimeout(() => { waitX.delete(id); n(Error('timeout')) }, 95000); waitX.set(id, v => { clearTimeout(to); waitX.delete(id); y(v) }); win.webContents.send('ext', { id, op, data }) });
 on('extDone', (id, v) => { waitX.get(id)?.(v || {}) });
-const askX = async () => { show(); const L = st.labels, r = await dialog.showMessageBox(win, { type: 'question', title: 'TaskBoard', message: L.xask || 'Connect the browser button?', buttons: [L.xyes || 'Allow', L.xno || 'Cancel'], defaultId: 1, cancelId: 1, noLink: true }); return r.response === 0 };
+const askX = async () => { show(); const L = st.labels, r = await dialog.showMessageBox(win, { type: 'question', title: 'Meserio', message: L.xask || 'Connect the browser button?', buttons: [L.xyes || 'Allow', L.xno || 'Cancel'], defaultId: 1, cancelId: 1, noLink: true }); return r.response === 0 };
 on('extInfo', () => xs?.count() || 0); on('extOff', () => xs?.clear());
 on('extOpen', () => { ext.unpack(XS, XD); shell.showItemInFolder(XD); return true });
 
 // the icon follows the job: window, taskbar and shortcuts
-const LNK = () => { const a = app.getPath('appData'), d = [path.join(a, 'Microsoft/Windows/Start Menu/Programs'), app.getPath('desktop')]; try { const t = path.join(a, 'Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar'); if (fs.existsSync(t)) d.push(t) } catch {} return d.flatMap(x => { try { return fs.readdirSync(x).filter(f => /^TaskBoard.*\.lnk$/i.test(f)).map(f => path.join(x, f)) } catch { return [] } }) };
+const LNK = () => { const a = app.getPath('appData'), d = [path.join(a, 'Microsoft/Windows/Start Menu/Programs'), app.getPath('desktop')]; try { const t = path.join(a, 'Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar'); if (fs.existsSync(t)) d.push(t) } catch {} return d.flatMap(x => { try { return fs.readdirSync(x).filter(f => /^(Meserio|TaskBoard).*\.lnk$/i.test(f)).map(f => path.join(x, f)) } catch { return [] } }) };
 const ico = l => { const h = Buffer.alloc(6 + 16 * l.length); h.writeUInt16LE(1, 2); h.writeUInt16LE(l.length, 4); let at = h.length; l.forEach(([s, b], i) => { const o = 6 + 16 * i; h[o] = h[o + 1] = s & 255; h.writeUInt16LE(1, o + 4); h.writeUInt16LE(32, o + 6); h.writeUInt32LE(b.length, o + 8); h.writeUInt32LE(at, o + 12); at += b.length }); return Buffer.concat([h, ...l.map(x => x[1])]) };
 let iconNow = null, trayImg = null;
 on('icon', (key, pngs) => { if (!/^\w{1,60}$/.test(key)) return; const D = P('icons'); fs.mkdirSync(D, { recursive: true }); let img, file = '';
@@ -89,19 +90,19 @@ on('icon', (key, pngs) => { if (!/^\w{1,60}$/.test(key)) return; const D = P('ic
   else { img = nativeImage.createFromPath(path.join(DIR, 'icon.png')); trayImg = img; iconNow = null }
   tray?.setImage(trayImg.resize({ width: process.platform === 'darwin' ? 18 : 32, height: process.platform === 'darwin' ? 18 : 32 }));
   if (process.platform === 'darwin') { app.dock?.setIcon(img); return true } win.setIcon(iconNow && process.platform === 'win32' ? iconNow : img);
-  if (process.platform === 'win32' && app.isPackaged) { const ic = iconNow || process.execPath; try { win.setAppDetails({ appId: AUMID, appIconPath: ic, appIconIndex: 0, relaunchCommand: `"${process.execPath}"`, relaunchDisplayName: 'TaskBoard' }) } catch {} for (const l of LNK()) try { const o = shell.readShortcutLink(l); if (o.icon !== ic) shell.writeShortcutLink(l, 'update', { target: process.execPath, icon: ic, iconIndex: 0, appUserModelId: AUMID }) } catch {} }
-  if (process.platform === 'linux' && app.isPackaged) try { const src = '/usr/share/applications/taskboard.desktop', dst = path.join(app.getPath('home'), '.local/share/applications/taskboard.desktop'); if (fs.existsSync(src)) { if (iconNow) { const s = fs.readFileSync(src, 'utf8').replace(/^Icon=.*$/m, 'Icon=' + iconNow); if (!fs.existsSync(dst) || fs.readFileSync(dst, 'utf8') !== s) { fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.writeFileSync(dst, s) } } else if (fs.existsSync(dst) && fs.readFileSync(dst, 'utf8').includes('taskboard')) fs.unlinkSync(dst) } } catch {}
+  if (process.platform === 'win32' && app.isPackaged) { const ic = iconNow || process.execPath; try { win.setAppDetails({ appId: AUMID, appIconPath: ic, appIconIndex: 0, relaunchCommand: `"${process.execPath}"`, relaunchDisplayName: 'Meserio' }) } catch {} for (const l of LNK()) try { const o = shell.readShortcutLink(l); if (o.icon !== ic || o.target !== process.execPath) shell.writeShortcutLink(l, 'update', { target: process.execPath, icon: ic, iconIndex: 0, appUserModelId: AUMID }) } catch {} }
+  if (process.platform === 'linux' && app.isPackaged) try { const src = '/usr/share/applications/meserio.desktop', dst = path.join(app.getPath('home'), '.local/share/applications/meserio.desktop'); if (fs.existsSync(src)) { if (iconNow) { const s = fs.readFileSync(src, 'utf8').replace(/^Icon=.*$/m, 'Icon=' + iconNow); if (!fs.existsSync(dst) || fs.readFileSync(dst, 'utf8') !== s) { fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.writeFileSync(dst, s) } } else if (fs.existsSync(dst) && fs.readFileSync(dst, 'utf8').includes('meserio')) fs.unlinkSync(dst) } } catch {}
   return true });
 
 // updates from GitHub Releases
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false };
 let upd = null;
 on('updCheck', async repo => { if (!/^[\w.-]+\/[\w.-]+$/.test(repo || '')) return null;
-  try { const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'TaskBoard' } }); if (!r.ok) return null; const j = await r.json(), v = String(j.tag_name || '').replace(/^v/, '');
+  try { const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'Meserio' } }); if (!r.ok) return null; const j = await r.json(), v = String(j.tag_name || '').replace(/^v/, '');
     const want = process.platform === 'win32' ? /setup.*\.exe$/i : process.platform === 'darwin' ? (process.arch === 'arm64' ? /mac.*(apple|arm64).*\.zip$/i : /mac.*(intel|x64).*\.zip$/i) : /\.deb$/i, a = (j.assets || []).find(x => want.test(x.name)); if (!/^\d+\.\d+\.\d+$/.test(v) || !a || !newer(v, app.getVersion())) return null; upd = { v, url: a.browser_download_url, dg: a.digest }; return { v, notes: String(j.body || '').slice(0, 1500) } } catch { return null } });
 on('updRun', async () => { if (upd && process.platform !== 'win32' && upd.url.startsWith('https://github.com/')) { shell.openExternal(upd.url); return true } if (!upd || !/^sha256:[0-9a-f]{64}$/.test(upd.dg || '') || !upd.url.startsWith('https://github.com/')) return false;
   const r = await fetch(upd.url); if (!r.ok) return false; const b = Buffer.from(await r.arrayBuffer()); if ('sha256:' + crypto.createHash('sha256').update(b).digest('hex') !== upd.dg) return false;
-  const f = path.join(app.getPath('temp'), `TaskBoard-Setup-${upd.v}.exe`); fs.writeFileSync(f, b); spawn(f, [], { detached: true, stdio: 'ignore' }).unref(); quitting = true; setTimeout(() => app.quit(), 500); return true });
+  const f = path.join(app.getPath('temp'), `Meserio-Setup-${upd.v}.exe`); fs.writeFileSync(f, b); spawn(f, [], { detached: true, stdio: 'ignore' }).unref(); quitting = true; setTimeout(() => app.quit(), 500); return true });
 
 function openQuick() {
   if (quick && !quick.isDestroyed()) { quick.show(); quick.focus(); return }
@@ -114,7 +115,7 @@ ipcMain.on('quick', (e, t) => { if (!quick || e.sender !== quick.webContents) re
 const show = () => { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus() };
 function makeTray() {
   if (!st.tray) { tray?.destroy(); tray = null; return }
-  if (!tray) { try { tray = new Tray(nativeImage.createFromPath(path.join(DIR, 'icon.png')).resize({ width: process.platform === 'darwin' ? 18 : 32, height: process.platform === 'darwin' ? 18 : 32 })) } catch { return } tray.on('click', show); tray.setToolTip('TaskBoard') }
+  if (!tray) { try { tray = new Tray(nativeImage.createFromPath(path.join(DIR, 'icon.png')).resize({ width: process.platform === 'darwin' ? 18 : 32, height: process.platform === 'darwin' ? 18 : 32 })) } catch { return } tray.on('click', show); tray.setToolTip('Meserio') }
   tray.setContextMenu(Menu.buildFromTemplate([{ label: st.labels.open || 'Open', click: show }, { label: st.labels.quick || 'Quick add', click: openQuick }, { type: 'separator' }, { label: st.labels.quit || 'Quit', click: () => { quitting = true; app.quit() } }]));
 }
 app.on('second-instance', show); app.on('activate', show);
@@ -124,8 +125,8 @@ app.whenReady().then(() => {
   if (process.env.TB_DATA && process.platform === 'linux') safeStorage.setUsePlainTextEncryption?.(true); // tests only
   protocol.handle('tb', r => { const u = new URL(r.url), f = path.normalize(path.join(DIR, decodeURIComponent(u.pathname))); if (u.host !== 'app' || !f.startsWith(DIR + path.sep)) return new Response('', { status: 404 }); return net.fetch(pathToFileURL(f).toString()) });
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null);
-  if (process.platform === 'win32' && app.isPackaged) { const l = path.join(app.getPath('appData'), 'Microsoft/Windows/Start Menu/Programs/TaskBoard.lnk'); try { if (fs.existsSync(l)) shell.writeShortcutLink(l, 'update', { target: process.execPath, appUserModelId: 'com.davidpomparau.taskboard' }) } catch {} }
-  win = new BrowserWindow({ width: 1240, height: 840, minWidth: 380, minHeight: 520, show: false, backgroundColor: '#15181a', icon: path.join(DIR, 'icon.png'), title: 'TaskBoard', webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, backgroundThrottling: false, spellcheck: true } });
+  if (process.platform === 'win32' && app.isPackaged) { const l = path.join(app.getPath('appData'), 'Microsoft/Windows/Start Menu/Programs/Meserio.lnk'); try { if (fs.existsSync(l)) shell.writeShortcutLink(l, 'update', { target: process.execPath, appUserModelId: 'com.davidpomparau.meserio' }) } catch {} }
+  win = new BrowserWindow({ width: 1240, height: 840, minWidth: 380, minHeight: 520, show: false, backgroundColor: '#15181a', icon: path.join(DIR, 'icon.png'), title: 'Meserio', webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, backgroundThrottling: false, spellcheck: true } });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: 'deny' } });
   win.webContents.on('will-navigate', (e, u) => { if (!u.startsWith('tb://app/')) { e.preventDefault(); if (/^https?:/i.test(u)) shell.openExternal(u) } });
   win.webContents.session.setPermissionRequestHandler((w, p, cb, d) => cb(p === 'clipboard-sanitized-write' || p === 'media' && !(d.mediaTypes || []).includes('video')));
@@ -134,6 +135,6 @@ app.whenReady().then(() => {
   win.on('closed', () => { win = null; app.quit() });
   win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show() });
   powerMonitor.on('lock-screen', () => win?.webContents.send('hidden'));
-  try { if (fs.existsSync(XD)) ext.unpack(XS, XD) } catch {} try { xs = ext({ file: P('browsers.json'), rpc, confirm: process.env.TB_EXT ? async () => true : askX, version: app.getVersion(), lang: () => st.lang || '' }) } catch {}
+  for (const d of [XD, XO]) try { if (fs.existsSync(d)) ext.unpack(XS, d) } catch {} if (process.platform === 'linux') for (const f of ['.config/autostart/taskboard.desktop', '.local/share/applications/taskboard.desktop']) try { fs.unlinkSync(path.join(app.getPath('home'), f)) } catch {} try { xs = ext({ file: P('browsers.json'), rpc, confirm: process.env.TB_EXT ? async () => true : askX, version: app.getVersion(), lang: () => st.lang || '' }) } catch {}
   win.loadURL('tb://app/index.html');
 });

@@ -1,34 +1,34 @@
 <p align="center"><img src="web/icon.png" width="96" alt=""></p>
-<h1 align="center">TaskBoard</h1>
+<h1 align="center">Meserio</h1>
 <p align="center">Projects and lists that look like your job, with AI help.<br>Windows, Mac, Linux, Android and iPhone. Free, in 8 languages, no account needed.</p>
 
 <p align="center">
-<a href="https://pandadave20.github.io/TaskBoard/"><b>Download page</b></a> &nbsp;·&nbsp;
-<a href="https://pandadave20.github.io/TaskBoard/app/"><b>Try it in the browser</b></a> &nbsp;·&nbsp;
+<a href="https://pandadave20.github.io/Meserio/"><b>Download page</b></a> &nbsp;·&nbsp;
+<a href="https://pandadave20.github.io/Meserio/app/"><b>Try it in the browser</b></a> &nbsp;·&nbsp;
 <a href="CHANGELOG.md">What is new</a> &nbsp;·&nbsp;
 <a href="../../issues/new">Report a problem</a>
 </p>
 
-![TaskBoard on a computer and on a phone](docs/img/hero.png)
+![Meserio on a computer and on a phone](docs/img/hero.png)
 
 ## Download
 
 | Your device | Download | How to install |
 |---|---|---|
-| **Windows** 10, 11 | [TaskBoard-Windows-Setup.exe](../../releases/latest/download/TaskBoard-Windows-Setup.exe) | Open it. If Windows warns you: **More info**, then **Run anyway** |
-| **Android** 8 or newer | [TaskBoard-Android.apk](../../releases/latest/download/TaskBoard-Android.apk) | Open it and allow installing when the phone asks |
-| **iPhone, iPad** | [Open TaskBoard](https://pandadave20.github.io/TaskBoard/app/) in Safari | Press **Share**, then **Add to Home Screen** |
-| **Mac**, Apple chip | [TaskBoard-Mac-Apple.zip](../../releases/latest/download/TaskBoard-Mac-Apple.zip) | Open it and move TaskBoard to Applications. If macOS blocks it: System Settings, Privacy & Security, **Open Anyway** |
-| **Mac**, Intel chip | [TaskBoard-Mac-Intel.zip](../../releases/latest/download/TaskBoard-Mac-Intel.zip) | Same as above |
-| **Linux** Mint, Ubuntu, Debian | [TaskBoard-Linux.deb](../../releases/latest/download/TaskBoard-Linux.deb) | Open it and press **Install** |
-| Other Linux | [TaskBoard-Linux.tar.gz](../../releases/latest/download/TaskBoard-Linux.tar.gz) | Unpack it and run `taskboard` |
+| **Windows** 10, 11 | [Meserio-Windows-Setup.exe](../../releases/latest/download/Meserio-Windows-Setup.exe) | Open it. If Windows warns you: **More info**, then **Run anyway** |
+| **Android** 8 or newer | [Meserio-Android.apk](../../releases/latest/download/Meserio-Android.apk) | Open it and allow installing when the phone asks |
+| **iPhone, iPad** | [Open Meserio](https://pandadave20.github.io/Meserio/app/) in Safari | Press **Share**, then **Add to Home Screen** |
+| **Mac**, Apple chip | [Meserio-Mac-Apple.zip](../../releases/latest/download/Meserio-Mac-Apple.zip) | Open it and move Meserio to Applications. If macOS blocks it: System Settings, Privacy & Security, **Open Anyway** |
+| **Mac**, Intel chip | [Meserio-Mac-Intel.zip](../../releases/latest/download/Meserio-Mac-Intel.zip) | Same as above |
+| **Linux** Mint, Ubuntu, Debian | [Meserio-Linux.deb](../../releases/latest/download/Meserio-Linux.deb) | Open it and press **Install** |
+| Other Linux | [Meserio-Linux.tar.gz](../../releases/latest/download/Meserio-Linux.tar.gz) | Unpack it and run `meserio` |
 
-The apps are not signed with a paid certificate, so Windows and macOS show a warning the first time. New versions are announced inside the app.
+The apps are not signed with a paid certificate, so Windows and macOS show a warning the first time. New versions are announced inside the app. Until version 1.4.1 the app was called TaskBoard: install Meserio over it and your lists, sync code and browser button stay.
 
 ## Looks like your job
-Choose one of 36 jobs. The page, colours, shapes, opening animation, first tasks and app icon change to match. Work in two places? Make a TaskBoard for each.
+Choose one of 36 jobs. The page, colours, shapes, opening animation, first tasks and app icon change to match. Work in two places? Make a board for each.
 
-![TaskBoard for nine jobs](docs/img/jobs.png)
+![Meserio for nine jobs](docs/img/jobs.png)
 
 ## On the phone
 Everything is one tap away, and you can swipe between pages and views.
@@ -36,11 +36,11 @@ Everything is one tap away, and you can swipe between pages and views.
 ![Four phone screens](docs/img/phone.png)
 
 ## A button in your browser
-See something interesting? Press the TaskBoard button. The AI turns the page, or only the text you selected, into a short task with a short explanation and picks the project. You press **Add**.
+See something interesting? Press the Meserio button. The AI turns the page, or only the text you selected, into a short task with a short explanation and picks the project. You press **Add**.
 
 ![The browser button adding a task from a web page](docs/img/browser.png)
 
-Works in Brave, Chrome, Edge, Opera and Vivaldi. In the desktop app: **Settings**, **Browser button**, and follow the three steps. On Android, use **Share** and choose TaskBoard.
+Works in Brave, Chrome, Edge, Opera and Vivaldi. In the desktop app: **Settings**, **Browser button**, and follow the three steps. On Android, use **Share** and choose Meserio.
 
 ## Make it yours
 Pick colours, a background, a texture, a font and the app icon.
@@ -63,7 +63,7 @@ Pick colours, a background, a texture, a font and the app icon.
 ## Privacy
 - Your lists stay on your device. If you link devices, the data is encrypted on the device before it is sent, and only your code can open it. Anyone who has the code can read and change your lists, so keep it secret.
 - AI keys and sign-ins stay on the device. When you ask the AI, the text it needs goes to the AI service you chose.
-- The browser button reads a page only when you press it, and talks only to TaskBoard on the same computer.
+- The browser button reads a page only when you press it, and talks only to Meserio on the same computer.
 - The PIN hides the app from people nearby. It does not encrypt the files on the computer.
 
 ## Good to know

@@ -1,5 +1,10 @@
 # What is new
 
+## 1.5.0
+- **New name**: TaskBoard is now **Meserio**. Install it over the old version: your lists, sync code and browser button stay. On Linux you may have to connect the AI again
+- What used to be called “a TaskBoard” is now simply a board: My boards, Add another board
+- Fixed: sometimes the page stopped reacting to clicks after switching to another project
+
 ## 1.4.1
 - **Sync** between your devices with one code, encrypted on the device
 - **Browser button** for Brave, Chrome, Edge, Opera and Vivaldi. The AI shortens what you see and adds it. On Android, use Share

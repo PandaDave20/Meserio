@@ -16,7 +16,7 @@ public class Main extends Activity {
     w.setWebChromeClient(new WebChromeClient() {
       @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) { if (pick != null) pick.onReceiveValue(null); pick = cb; Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true); try { startActivityForResult(i, 1); } catch (Exception e) { pick = null; cb.onReceiveValue(null); return false; } return true; }
     });
-    NotificationChannel c = new NotificationChannel("r", "TaskBoard", NotificationManager.IMPORTANCE_HIGH); getSystemService(NotificationManager.class).createNotificationChannel(c);
+    NotificationChannel c = new NotificationChannel("r", "Meserio", NotificationManager.IMPORTANCE_HIGH); getSystemService(NotificationManager.class).createNotificationChannel(c);
     openId = getIntent().getStringExtra("open"); shared(getIntent()); w.loadUrl("https://" + HOST + "/index.html");
   }
   void web(String u) { if (u.matches("(?i)^https?://.*")) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) {} }
@@ -37,7 +37,7 @@ public class Main extends Activity {
   class Bridge {
     @JavascriptInterface public void ready() { runOnUiThread(() -> { ready = true; Main.this.open(); }); }
     @JavascriptInterface public void open(String u) { runOnUiThread(() -> web(u)); }
-    @JavascriptInterface public void share(String x) { runOnUiThread(() -> { try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "TaskBoard").putExtra(Intent.EXTRA_TEXT, x), null)); } catch (Exception e) {} }); }
+    @JavascriptInterface public void share(String x) { runOnUiThread(() -> { try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "Meserio").putExtra(Intent.EXTRA_TEXT, x), null)); } catch (Exception e) {} }); }
     @JavascriptInterface public void askNotif() { if (Build.VERSION.SDK_INT >= 33) runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 9)); }
     @JavascriptInterface public void notify(String t, String b, String id) { Alarm.show(Main.this, id, t, b); }
     @JavascriptInterface public void alarms(String j) { Alarm.set(Main.this, j); }
@@ -45,7 +45,7 @@ public class Main extends Activity {
     @JavascriptInterface public void bar(String c) { runOnUiThread(() -> { try { int v = Color.parseColor(c); Window x = getWindow(); x.setStatusBarColor(v); x.setNavigationBarColor(v); boolean light = Color.luminance(v) > .4; x.getDecorView().setSystemUiVisibility(light ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0); } catch (Exception e) {} }); }
     @JavascriptInterface public void listen(String l) { runOnUiThread(() -> { try { startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, l), 2); } catch (Exception e) { js("tbSay(false,'')"); } }); }
     @JavascriptInterface public void save(String n, String s, String ct) { runOnUiThread(() -> { try {
-        if (ct.equals("text/calendar")) { File f = Files.put(Main.this, "TaskBoard.ics", s.getBytes("UTF-8")); view(f, ct); return; }
+        if (ct.equals("text/calendar")) { File f = Files.put(Main.this, "Meserio.ics", s.getBytes("UTF-8")); view(f, ct); return; }
         saveText = s; startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(ct).putExtra(Intent.EXTRA_TITLE, n), 3); } catch (Exception e) {} }); }
     @JavascriptInterface public void login(int n, String kind) { new Thread(() -> { int st = 200; String tx; try { Login.Open o = u -> runOnUiThread(() -> web(u)); switch (kind) { case "chatgpt": Keep.on(Main.this, "ChatGPT"); try { tx = Login.chatgpt(Main.this, o); } finally { Keep.off(Main.this); } break; case "openrouter": Keep.on(Main.this, "OpenRouter"); try { tx = Login.openrouter(o); } finally { Keep.off(Main.this); } break; case "out": tx = Login.out(Main.this) ? "ok" : "no"; break; default: tx = Login.st(Main.this).has("rt") ? "yes" : ""; } } catch (Exception e) { st = 400; String q = e.getMessage(); tx = q != null && q.matches("[a-z0-9 ]{2,30}") ? q : e.getClass().getSimpleName(); } js("tbHttp(" + n + "," + st + "," + JSONObject.quote(tx) + ")"); }).start(); }
     @JavascriptInterface public void http(int n, String url, String head, String a, String b64, String z) { new Thread(() -> { int st = 0; String tx = ""; java.net.HttpURLConnection c = null; try { if (url.startsWith("https://")) { c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection(); c.setConnectTimeout(20000); c.setReadTimeout(180000); c.setInstanceFollowRedirects(false); JSONObject h = new JSONObject(head); for (Iterator<String> i = h.keys(); i.hasNext(); ) { String k = i.next(); String hv = h.getString(k); if (hv.equals("@chatgpt")) { if (!url.startsWith("https://api.openai.com/v1/")) throw new IOException(); String tk = Login.token(Main.this); if (tk == null) { js("tbHttp(" + n + ",401,'')"); return; } hv = "Bearer " + tk; } c.setRequestProperty(k, hv); }
