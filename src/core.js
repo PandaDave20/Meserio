@@ -90,16 +90,21 @@ function take(k, x, id, b) {
 }
 const note = (w, r) => { if (r.k === 'i' || r.k === 'p') log(w, r.v.t || r.v.name, r.id, r.v.d || '?') };
 export const kick = () => { clearTimeout(kt); kt = setTimeout(push, 700) };
+const soon = (p, ms = 25000) => { let k; return Promise.race([p, new Promise((_, n) => k = setTimeout(() => n({ code: 'stuck' }), ms))]).finally(() => clearTimeout(k)) };
+async function restart() { const f = F; F = null; db = null; for (const x of sp.values()) x.stop?.(); sp.clear(); setNet(navigator.onLine ? 'connecting' : 'offline'); await f?.reset(); setTimeout(connect, navigator.onLine ? 500 : 15000) }
 async function push() {
-  if (pushing || !F || !db) return; pushing = true; let again = false;
+  if (pushing || !F || !db) return; pushing = true; let again = false, late = null;
   try {
-    for (const id of Object.keys(S.dirty)) { const r = R.get(id); if (!r) { delete S.dirty[id]; continue } const k = r.v.gone ? S.dirty[id] : spaceOf(r), x = sp.get(k); if (!x?.ready) continue;
-      const s = JSON.stringify(r); await F.write(db, x.sid, id, await seal(x.key, id, te.encode(s))); if (JSON.stringify(R.get(id)) === s) delete S.dirty[id]; else again = true; later() }
+    const by = new Map(); for (const id of Object.keys(S.dirty)) { const r = R.get(id); if (!r) { delete S.dirty[id]; continue } const x = sp.get(r.v.gone ? S.dirty[id] : spaceOf(r)); if (x?.ready) by.has(x) ? by.get(x).push(id) : by.set(x, [id]) }
+    const send = async (x, ids) => { const l = [], was = {}; for (const id of ids) { const r = R.get(id); if (!r) continue; was[id] = JSON.stringify(r); l.push([id, await seal(x.key, id, te.encode(was[id]))]) } if (!l.length) return;
+      try { await soon(F.writeMany(db, x.sid, l)) } catch (e) { if (ids.length < 2 || !/permission|invalid/.test(e?.code || '')) throw e; let bad; for (const id of ids) try { await send(x, [id]) } catch (z) { if (!/permission|invalid/.test(z?.code || '')) throw z; bad = z } if (bad) late = bad; return } // one bad record does not hold back the others
+      for (const id in was) if (JSON.stringify(R.get(id)) === was[id]) delete S.dirty[id]; else again = true; later(); emit('net') };
+    for (const [x, ids] of by) { let l = [], z = 0; for (const id of ids) { const n = JSON.stringify(R.get(id) || '').length; if (l.length && (l.length >= 25 || z + n > 2e6)) { await send(x, l); l = []; z = 0 } l.push(id); z += n } if (l.length) await send(x, l) }
     for (const fid of Object.keys(S.fdirty)) { const r = R.get(S.fdirty[fid]); if (!r || !(r.v.f || []).some(f => f.id === fid)) { delete S.fdirty[fid]; continue } const x = sp.get(spaceOf(r)); if (!x?.ready) continue; const u = await host.fileGet(fid);
-      if (u && u.length <= FMAX) for (let n = 0; n * CH < u.length; n++) await F.writeFile(db, x.sid, fid + '_' + n, await seal(x.key, fid + '_' + n, u.slice(n * CH, (n + 1) * CH))); delete S.fdirty[fid]; later() }
+      if (u && u.length <= FMAX) for (let n = 0; n * CH < u.length; n++) await soon(F.writeFile(db, x.sid, fid + '_' + n, await seal(x.key, fid + '_' + n, u.slice(n * CH, (n + 1) * CH))), 120000); delete S.fdirty[fid]; later() }
     for (const id of Object.keys(S.fdel)) { const x = sp.get(S.fdel[id]); if (x && !x.ready) continue; if (x) await F.removeFile(db, x.sid, id); delete S.fdel[id]; later() }
-    if (sp.size && [...sp.values()].every(x => x.ready)) setNet('ok');
-  } catch (e) { setNet(navigator.onLine ? 'error' : 'offline', e?.code || ''); setTimeout(push, 20000) } finally { pushing = false; if (again) kick() }
+    if (late) throw late; if (sp.size && [...sp.values()].every(x => x.ready)) setNet('ok');
+  } catch (e) { if (e?.code === 'stuck') { pushing = false; return restart() } setNet(navigator.onLine ? 'error' : 'offline', e?.code || ''); setTimeout(push, 20000) } finally { pushing = false; if (again) kick() }
 }
 export const FMAX = 6e6, CH = 7e5;
 const wait = new Map(); export function file(i, f) { if (wait.has(f.id)) return wait.get(f.id); const p = (async () => { let u = await host.fileGet(f.id); if (u) return new Uint8Array(u); const r = R.get(i), x = r && sp.get(spaceOf(r)); if (!x?.key || !F || !db || !f.z || f.z > FMAX) return null;

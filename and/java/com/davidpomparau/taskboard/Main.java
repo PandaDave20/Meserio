@@ -5,7 +5,7 @@ public class Main extends Activity {
   static final String HOST = "appassets.androidplatform.net"; WebView w; ValueCallback<Uri[]> pick; String openId, saveText, wantIcon; boolean ready;
   static final Map<String, String> CT = new HashMap<>(); static { CT.put("html", "text/html"); CT.put("js", "text/javascript"); CT.put("css", "text/css"); CT.put("json", "application/json"); CT.put("png", "image/png"); CT.put("woff2", "font/woff2"); }
   @Override protected void onCreate(Bundle b) {
-    super.onCreate(b); w = new WebView(this); setContentView(w); w.setBackgroundColor(Color.rgb(15, 18, 19)); WebSettings s = w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
+    super.onCreate(b); getSystemService(NotificationManager.class).cancel("upd".hashCode()); w = new WebView(this); setContentView(w); w.setBackgroundColor(Color.rgb(15, 18, 19)); WebSettings s = w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
     w.addJavascriptInterface(new Bridge(), "TBA");
     w.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { Uri u = r.getUrl(); if (!HOST.equals(u.getHost())) return null; String p = u.getPath().replaceFirst("^/", ""); if (p.isEmpty()) p = "index.html";
@@ -22,7 +22,7 @@ public class Main extends Activity {
   void web(String u) { if (u.matches("(?i)^https?://.*")) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) {} }
   void js(String s) { runOnUiThread(() -> w.evaluateJavascript(s, null)); }
   void open() { if (ready && share != null) { js("window.tbShare&&tbShare(" + JSONObject.quote(share) + ")"); share = null; } if (ready && openId != null && !openId.isEmpty()) { js("window.tbOpen&&tbOpen(" + JSONObject.quote(openId) + ")"); openId = null; } }
-  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); openId = i.getStringExtra("open"); shared(i); open(); }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); getSystemService(NotificationManager.class).cancel("upd".hashCode()); openId = i.getStringExtra("open"); shared(i); open(); }
   // "Share" from the browser or another app
   String share; void shared(Intent i) { if (!Intent.ACTION_SEND.equals(i.getAction()) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return; String a = i.getStringExtra(Intent.EXTRA_SUBJECT), b = i.getStringExtra(Intent.EXTRA_TEXT); if (b == null) return; share = (a == null || b.contains(a) ? "" : a + " ") + b; if (share.length() > 4000) share = share.substring(0, 4000); i.setAction(Intent.ACTION_MAIN); }
   @Override public void onBackPressed() { w.evaluateJavascript("!!(window.tbBack&&tbBack())", r -> { if (!"true".equals(r)) moveTaskToBack(true); }); }
@@ -31,10 +31,14 @@ public class Main extends Activity {
   static void swap(Context x, String k) { PackageManager m = x.getPackageManager(); String[] all = x.getString(R.string.jobs).split(","); if (k.isEmpty() || !Arrays.asList(all).contains(k)) k = "none"; ComponentName on = new ComponentName(x, "com.davidpomparau.taskboard.I_" + k); m.setComponentEnabledSetting(on, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
     for (String a : all) if (!a.equals(k)) { ComponentName n = new ComponentName(x, "com.davidpomparau.taskboard.I_" + a); int s = m.getComponentEnabledSetting(n); if (s == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || s == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && a.equals("none")) m.setComponentEnabledSetting(n, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP); } }
   @Override protected void onActivityResult(int q, int r, Intent d) { super.onActivityResult(q, r, d);
+    if (q == 4) js("window.tbUpd&&tbUpd('" + (Upd.may(this) ? "may" : "no") + "',0)");
     if (q == 1 && pick != null) { List<Uri> l = new ArrayList<>(); if (r == RESULT_OK && d != null) { if (d.getClipData() != null) for (int i = 0; i < d.getClipData().getItemCount(); i++) l.add(d.getClipData().getItemAt(i).getUri()); else if (d.getData() != null) l.add(d.getData()); } pick.onReceiveValue(l.isEmpty() ? null : l.toArray(new Uri[0])); pick = null; }
     if (q == 2) { ArrayList<String> x = r == RESULT_OK && d != null ? d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) : null; if (x != null && !x.isEmpty()) js("tbSay(true," + JSONObject.quote(x.get(0)) + ")"); }
     if (q == 3 && r == RESULT_OK && d != null && saveText != null) { try (OutputStream o = getContentResolver().openOutputStream(d.getData())) { o.write(saveText.getBytes("UTF-8")); } catch (Exception e) {} saveText = null; } }
   class Bridge {
+    @JavascriptInterface public boolean mayUpdate() { return Upd.may(Main.this); }
+    @JavascriptInterface public void askUpdate() { runOnUiThread(() -> { Upd.at.m = new java.lang.ref.WeakReference<>(Main.this); Upd.ask(Main.this); }); }
+    @JavascriptInterface public void update(String u, String sha, String t, String b) { if (u.startsWith("https://github.com/") && sha.matches("[0-9a-f]{64}")) Upd.run(Main.this, u, sha, t, b); else Upd.say("fail", 0); }
     @JavascriptInterface public void ready() { runOnUiThread(() -> { ready = true; Main.this.open(); }); }
     @JavascriptInterface public void open(String u) { runOnUiThread(() -> web(u)); }
     @JavascriptInterface public void share(String x) { runOnUiThread(() -> { try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, "Meserio").putExtra(Intent.EXTRA_TEXT, x), null)); } catch (Exception e) {} }); }

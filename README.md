@@ -23,7 +23,7 @@
 | **Linux** Mint, Ubuntu, Debian | [Meserio-Linux.deb](../../releases/latest) | Open it and press **Install** |
 | Other Linux | [Meserio-Linux.tar.gz](../../releases/latest) | Unpack it and run `meserio` |
 
-The apps are not signed with a paid certificate, so Windows and macOS show a warning the first time. New versions are announced inside the app. Until version 1.4.1 the app was called TaskBoard: install Meserio over it and your lists, sync code and browser button stay.
+The apps are not signed with a paid certificate, so Windows and macOS show a warning the first time. New versions are announced inside the app and install from there with one button. Until version 1.4.1 the app was called TaskBoard: install Meserio over it and your lists, sync code and browser button stay.
 
 ## Looks like your job
 Choose one of 36 jobs. The page, colours, shapes, opening animation, first tasks and app icon change to match. Work in two places? Make a board for each.

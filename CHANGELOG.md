@@ -1,5 +1,12 @@
 # What is new
 
+## 1.6.0
+- **Updates from inside the app**: press Update now and watch the bar. Meserio downloads the new version, checks it, installs it and opens again. No browser, no file to look for
+  - Windows, Mac and the Linux archive: nothing else to press. The Linux .deb asks for your password
+  - Android: one time, allow Meserio to install its own updates
+- Check for updates from Settings
+- **Sync is about ten times faster** when you link a device, the counter goes down as it sends, and a stuck connection starts again by itself
+
 ## 1.5.0
 - **New name**: TaskBoard is now **Meserio**. Install it over the old version: your lists, sync code and browser button stay. On Linux you may have to connect the AI again
 - What used to be called “a TaskBoard” is now simply a board: My boards, Add another board

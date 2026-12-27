@@ -11,6 +11,7 @@ SetCompressor /SOLID lzma
 !define K "Software\Microsoft\Windows\CurrentVersion\Uninstall\Meserio"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Meserio.exe"
 !insertmacro MUI_PAGE_INSTFILES
+!define MUI_PAGE_CUSTOMFUNCTION_PRE skipend
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
@@ -35,6 +36,24 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "David Pomparau"
   Pop $0
   Sleep 400
 !macroend
+Var UPD
+Function .onInit
+  StrCpy $UPD "0"
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/UPD" $1
+  IfErrors +3
+  StrCpy $UPD "1"
+  SetAutoClose true
+FunctionEnd
+Function skipend
+  StrCmp $UPD "1" 0 +2
+  Abort
+FunctionEnd
+Function .onInstSuccess
+  StrCmp $UPD "1" 0 +2
+  Exec '"$INSTDIR\Meserio.exe"'
+FunctionEnd
 Section
   !insertmacro STOPAPP
   ; the app was called TaskBoard before 1.5: remove the old program, keep the data
