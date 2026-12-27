@@ -15,13 +15,13 @@
 
 | Your device | Download | How to install |
 |---|---|---|
-| **Windows** 10, 11 | [Meserio-Windows-Setup.exe](../../releases/latest/download/Meserio-Windows-Setup.exe) | Open it. If Windows warns you: **More info**, then **Run anyway** |
-| **Android** 8 or newer | [Meserio-Android.apk](../../releases/latest/download/Meserio-Android.apk) | Open it and allow installing when the phone asks |
+| **Windows** 10, 11 | [Meserio-Windows-Setup.exe](../../releases/latest) | Open it. If Windows warns you: **More info**, then **Run anyway** |
+| **Android** 8 or newer | [Meserio-Android.apk](../../releases/latest) | Open it and allow installing when the phone asks |
 | **iPhone, iPad** | [Open Meserio](https://pandadave20.github.io/Meserio/app/) in Safari | Press **Share**, then **Add to Home Screen** |
-| **Mac**, Apple chip | [Meserio-Mac-Apple.zip](../../releases/latest/download/Meserio-Mac-Apple.zip) | Open it and move Meserio to Applications. If macOS blocks it: System Settings, Privacy & Security, **Open Anyway** |
-| **Mac**, Intel chip | [Meserio-Mac-Intel.zip](../../releases/latest/download/Meserio-Mac-Intel.zip) | Same as above |
-| **Linux** Mint, Ubuntu, Debian | [Meserio-Linux.deb](../../releases/latest/download/Meserio-Linux.deb) | Open it and press **Install** |
-| Other Linux | [Meserio-Linux.tar.gz](../../releases/latest/download/Meserio-Linux.tar.gz) | Unpack it and run `meserio` |
+| **Mac**, Apple chip | [Meserio-Mac-Apple.zip](../../releases/latest) | Open it and move Meserio to Applications. If macOS blocks it: System Settings, Privacy & Security, **Open Anyway** |
+| **Mac**, Intel chip | [Meserio-Mac-Intel.zip](../../releases/latest) | Same as above |
+| **Linux** Mint, Ubuntu, Debian | [Meserio-Linux.deb](../../releases/latest) | Open it and press **Install** |
+| Other Linux | [Meserio-Linux.tar.gz](../../releases/latest) | Unpack it and run `meserio` |
 
 The apps are not signed with a paid certificate, so Windows and macOS show a warning the first time. New versions are announced inside the app. Until version 1.4.1 the app was called TaskBoard: install Meserio over it and your lists, sync code and browser button stay.
 
